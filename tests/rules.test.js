@@ -4,13 +4,12 @@ import {simulateMove, getLegalActions, advanceRound, createDuel, mass, canonical
 import {initialCells, deriveSpawn, sha256, encrypt, decrypt, seedCommitment, signToken, verifyToken} from '../public/core/crypto.js';
 import {boardFeatures, chanceOutcomes, generateCandidates, lookahead} from '../public/core/evaluate.js';
 const cells = values => [...values.map(x => x ? Math.log2(x) : 0), ...Array(16-values.length).fill(0)];
-for (const [from, to, score] of [
-  [[2,2,2,2],[4,4,0,0],8], [[2,2,4,0],[4,4,0,0],4], [[4,4,4,0],[8,4,0,0],8],
-  [[2,0,2,2],[4,2,0,0],4], [[2,2,4,4],[4,8,0,0],12], [[0,0,0,0],[0,0,0,0],0]
-]) test(`merge ${from}`, () => {
-  const input = cells(from), previous = input.slice(), move = simulateMove(input,3);
-  assert.deepEqual(move.cells.slice(0,4), cells(to).slice(0,4)); assert.equal(move.scoreDelta,score);
-  assert.deepEqual(input,previous); assert.equal(mass(move.cells),mass(input));
+test('a left merge cannot merge its result again in the same move', () => {
+  const input = cells([2, 2, 4, 0]);
+  const move = simulateMove(input, 3);
+  assert.deepEqual(move.cells, cells([4, 4, 0, 0]));
+  assert.equal(move.scoreDelta, 4);
+  assert.deepEqual(input, cells([2, 2, 4, 0]));
 });
 test('exhaust all 1,296 exponent lines in all directions, against an independent queue reference', () => {
   for (let encoded=0; encoded<6**4; encoded++) {
@@ -39,7 +38,7 @@ test('invalid directions and malformed spawns are rejected',()=>{
   assert.throws(()=>applySpawn(Array(16).fill(1),{cell:0,exponent:1}));
   assert.throws(()=>spawnFor(Array(16).fill(0),{order:Array(16).fill(0),exponent:1}));
 });
-test('both start identically; caps finish both; invalid direction consumes nothing',async()=>{
+test('both boards start identically and finish together at the move cap',async()=>{
   const initial=await initialCells('ab'.repeat(32));
   const state=createDuel(initial,{moveLimit:1}), a=getLegalActions(initial)[0];
   const out=advanceRound(state,{humanAction:a,jevAction:a,spawnEvent:await deriveSpawn('ab'.repeat(32),0)});
