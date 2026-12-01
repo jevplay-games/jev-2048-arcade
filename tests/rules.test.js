@@ -64,8 +64,10 @@ test('canonical hashing, encryption and signatures reject tampering',async()=>{
   assert.equal(await sha256({b:2,a:1}),await sha256({a:1,b:2}));
   const key='12'.repeat(32), sealed=await encrypt(key,'secret-seed');assert.equal(await decrypt(key,sealed),'secret-seed');
   await assert.rejects(()=>decrypt('13'.repeat(32),sealed));
-  const token=await signToken(key,{exp:Date.now()+5000,value:5});assert.equal((await verifyToken(key,token)).value,5);
-  await assert.rejects(()=>verifyToken(key,token.slice(0,-2)+'00'));
+  const token = await signToken(key, {exp: Number.MAX_SAFE_INTEGER, value: 5});
+  assert.equal((await verifyToken(key, token)).value, 5);
+  const replacement = token.endsWith('0') ? '1' : '0';
+  await assert.rejects(() => verifyToken(key, token.slice(0, -1) + replacement), /Invalid signature/);
 });
 test('chance probabilities sum to one and feature/search budgets are bounded',()=>{
   const b=cells([2,4,8,16,32,64,128,256]);
