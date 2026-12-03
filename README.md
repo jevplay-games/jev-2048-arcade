@@ -19,7 +19,7 @@
 [![Play](https://img.shields.io/badge/play-slide--score.jevplay.games-F386A1?style=flat-square&labelColor=1E1E1E)](https://slide-score.jevplay.games)
 [![Status](https://img.shields.io/badge/status-pre--release-E551BA?style=flat-square&labelColor=1E1E1E)](#quick-start)
 [![Node](https://img.shields.io/badge/node-22.16%2B-F386A1?style=flat-square&labelColor=1E1E1E)](https://nodejs.org)
-[![License](https://img.shields.io/badge/license-MIT-F386A1?style=flat-square&labelColor=1E1E1E)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-DEDEDE?style=flat-square&labelColor=1E1E1E)](LICENSE)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Game semantics](#game-semantics) · [Analytics and replay](#analytics-and-replay) · [Discord and deployment](#discord-and-deployment) · [Layout](#repository-layout) · [Sources](#sources) · [Contributing](#contributing)
 
