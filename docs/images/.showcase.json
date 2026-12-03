@@ -1,0 +1,141 @@
+{
+ "evidence": {
+  "config_sha256": "06c33ba1e49aafdf8cd56813a9b1ac3c193bba6dc7d026f9adc9e6a12b142214",
+  "inputs": {
+   "description": "2048 duel between a human and Jev on separate boards, with a TypeSafe adapter, Discord identity and analytics.",
+   "icon_sha256": "f7052eebf2ae5940a2d9aa786eeb93185d88aba5e3a3ef398200f20b93e6d367",
+   "language": "JavaScript",
+   "license": "MIT",
+   "override_sha256": null,
+   "owner": "jevplay-games",
+   "repo": "jev-2048-arcade",
+   "topics": [
+    "2048",
+    "browser-game",
+    "cloudflare-workers",
+    "javascript",
+    "jev",
+    "typesafe"
+   ],
+   "type": "game",
+   "visibility": "public"
+  },
+  "missing": [
+   "generation:docs/images/banner.png",
+   "generation:docs/images/card.svg",
+   "staged:docs/images/banner.png",
+   "staged:docs/images/card.svg"
+  ],
+  "outputs": {
+   "README.md": {
+    "sha256": "5423863553de7e5d1bce19744d5f252b74a644850159648f80dd28062e8290a5"
+   },
+   "assets/banner.png": {
+    "sha256": "652b70fffe65c59c35c683a00c0505154aaaf6108f4e21b83dc9190a95d41fb0"
+   },
+   "docs/images/banner.png": {
+    "sha256": "bb6d89003164d623daa5598663473f2ef6fd6dd0cf02934158264522c4e93532"
+   },
+   "docs/images/card.svg": {
+    "sha256": "81f99cc5d42c4c0b5429d749db752b4f13e2a7eab06d557a35a296005ec84e0b"
+   },
+   "docs/screenshots/desktop.png": {
+    "sha256": "e48f0477e7a2f65734c134d805bf6474e2c697ec439b8d1c3bc745de53cc3e50"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 41819,
+   "chips": [
+    {
+     "box": [
+      520,
+      257.9,
+      99.5,
+      38
+     ],
+     "kind": "key",
+     "source": "cli",
+     "text": "Node.js"
+    },
+    {
+     "box": [
+      631.5,
+      257.9,
+      96.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Docker"
+    },
+    {
+     "box": [
+      739.6,
+      257.9,
+      80.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Tests"
+    }
+   ],
+   "fingerprint": "7bc8c17864a75e20c97db76e8de54b43d9f85676392eb809407fa1b0b3039c07",
+   "icon_source": "family-wordmark",
+   "px": [
+    1280,
+    360
+   ],
+   "repository_id": 1380947880,
+   "scale": 1,
+   "sha256": "bb6d89003164d623daa5598663473f2ef6fd6dd0cf02934158264522c4e93532",
+   "staged_description": {
+    "live_description_sha256": "16cff86b15d3f91235b64e405004cff9f199cd51efd364e0a01abe4d1fd9ddfe",
+    "sha256": "ea9c8d0218407842ff603ff42f31fde861d3acd80163787bff1f74075a827762",
+    "text": "Slide Score: play a browser number-tile duel against Jev at jevplay.games."
+   }
+  },
+  "card.svg": {
+   "bytes": 15531,
+   "fingerprint": "cdd825353e76206b6be7a4bbde5fb8751455d550ec32d370268e9e44a0760d41",
+   "repository_id": 1380947880,
+   "sha256": "81f99cc5d42c4c0b5429d749db752b4f13e2a7eab06d557a35a296005ec84e0b",
+   "staged_description": {
+    "live_description_sha256": "16cff86b15d3f91235b64e405004cff9f199cd51efd364e0a01abe4d1fd9ddfe",
+    "sha256": "ea9c8d0218407842ff603ff42f31fde861d3acd80163787bff1f74075a827762",
+    "text": "Slide Score: play a browser number-tile duel against Jev at jevplay.games."
+   }
+  }
+ },
+ "provenance": {
+  "fingerprint": "6cc5b5010b62b4ea53ce61f69bb7b77aef5a17174e82f6f7d4e176fb2a7ebd84",
+  "first_run_at": "2026-12-03T01:58:54Z",
+  "last_changed_at": "2026-12-03T02:01:19Z",
+  "last_run_at": "2026-12-03T02:01:19Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 2,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "assets/banner.png",
+   "docs/images/banner.png",
+   "docs/images/card.svg",
+   "docs/screenshots/desktop.png"
+  ],
+  "target": {
+   "id": "jevplay-games/jev-2048-arcade",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
