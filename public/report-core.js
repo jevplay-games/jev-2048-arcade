@@ -119,7 +119,7 @@ export function players(rows, spec, offset = 0) {
 const explorerColumns = (spec, named) => [column('at', 'Played', 'date'), ...(named ? [column('name', 'Player', 'text')] : []), column('outcome', 'Result', 'outcome'),
   ...spec.metrics.map(m => column(m.key, m.label, m.format)), column('difficulty', 'Difficulty', 'text'), column('opponentName', 'Opponent', 'text'), column('rankedText', 'Type', 'text')];
 const explorerCells = (r, spec) => ({at: r.at, outcome: r.outcome, status: r.status ?? null, ...Object.fromEntries(spec.metrics.map(m => [m.key, r[m.key] ?? null])),
-  difficulty: r.difficulty ?? null, opponentName: r.opponent === 'jev' ? r.model ?? 'Jev' : spec.localName, rankedText: r.ranked ? 'Ranked' : 'Unranked'});
+  difficulty: r.difficulty ?? null, opponentName: r.opponentName ?? (r.opponent === 'jev' ? 'Jev' : spec.localName), rankedText: r.ranked ? 'Ranked' : 'Unranked'});
 /** The match explorer. A match ID is included only for the viewer's own matches, because it opens that match's private log. */
 export function explore(rows, filters, spec) {
   const margin = r => Number.isFinite(r.margin) ? r.margin : 0;

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "af0158be7e6b5513c1842c89f3d28374cad7a6458fcee89fb07bf37b776a9619",
+  "sourceSHA256": "6aed14b42810763f9f5ce2c520eff46c5cbb79b41acd06175c1cc453318a405f",
   "files": [
     {
       "path": "bench/run.js",
@@ -160,8 +160,8 @@
     },
     {
       "path": "public/report-core.js",
-      "bytes": 19013,
-      "sha256": "7cf44eb79b56de50d2cbf2ad4d6c5554b80a82497da8ecfaba9542e8080bfc65"
+      "bytes": 19022,
+      "sha256": "53f53012d996c78839e80065f6e3e714ec060579d1b10cc636ef4abae1f6b323"
     },
     {
       "path": "public/report-model.js",
