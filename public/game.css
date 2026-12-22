@@ -8,9 +8,8 @@
      colour is not the only cue; legend text stays ink and only the swatch is coloured. Charts sit on grey panels, never pink. */
   --chart-jev:#7A4E0B;--chart-human:#155A80}
 
-/* The header is sticky, so anything scrolled into view (keyboard focus, the skip link's target) stops below it instead of
-   underneath it: tabbing backwards used to park focus on controls hidden under the header. */
-html{scroll-padding-top:calc(var(--header-h) + var(--sa-t) + var(--s2))}
+/* The header is sticky: brand.css and brand.js stop anything scrolled into view (keyboard focus, the skip link's target)
+   below it. Do not add html{scroll-padding-top}: it makes the page jump when focus lands in the header. */
 button,select,input{font:inherit}button,select{cursor:pointer}button,a,input,select,summary{touch-action:manipulation}button:disabled{opacity:.4;cursor:not-allowed}a{color:inherit;text-decoration:none}button{color:var(--text);border:0}h4{font-weight:550;margin-bottom:var(--s3)}p{color:var(--muted)}[hidden]{display:none!important}
 .jv-title{font-weight:700}.jv-status strong{color:var(--accent)}.jv-sheet-item{font-weight:600}
 .intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s5);padding:var(--s3) 0 var(--s2)}

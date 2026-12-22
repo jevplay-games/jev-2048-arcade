@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "56f7091562f69b8bbed9309657f371a64026d4042ecc00155dfbac89e728f644",
+  "sourceSHA256": "6835f7a656bf6393606200b49ffb69dc93fa6d27cd76ea2c0a7f4e33f353bb88",
   "files": [
     {
       "path": "bench/run.js",
@@ -20,8 +20,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 915,
-      "sha256": "2710e9d3a29f57a9a4f8b5a5ae6f748f07cb0f7b41a3e2e72fa2b7378b23d3a3"
+      "bytes": 997,
+      "sha256": "255f36ea1f2bb6bd53802f564c41bca25c34b730ef31a7395087ca9861550c56"
     },
     {
       "path": "public/_headers",
@@ -50,13 +50,13 @@
     },
     {
       "path": "public/brand/brand.css",
-      "bytes": 24879,
-      "sha256": "55744adbcefb36c65f35cad77994ab0c3436ec5de524fd9a57cfb3b7194e38e7"
+      "bytes": 27517,
+      "sha256": "9353a5912be8e753174d49f9153d1643127ab76e049ff6a0de5f2f8925056cae"
     },
     {
       "path": "public/brand/brand.js",
-      "bytes": 3484,
-      "sha256": "34a9382ddc340f1e67ac26b42c6949eff5bd4df3f41562524986a4ad273b80ae"
+      "bytes": 6139,
+      "sha256": "2b6ce07eff06330b48d4fda0d7e9397c7fac2b3efbdabb6429fe3fa62fe6951b"
     },
     {
       "path": "public/brand/favicon-32.png",
@@ -140,8 +140,8 @@
     },
     {
       "path": "public/game.css",
-      "bytes": 24073,
-      "sha256": "96da4a95792cdc53d92452f9f21d8afbc7b60f6f424505294da10153b69d1741"
+      "bytes": 24012,
+      "sha256": "a37c1e04332c38d574ad87e8494e8746ad438c18545fd82d5ac96e95bc32a6c9"
     },
     {
       "path": "public/game.js",
@@ -172,6 +172,11 @@
       "path": "scripts/generate-contract-example.js",
       "bytes": 3389,
       "sha256": "d924b4d403a178671c968bf4e6d6886fbceefd95e2e7764ce5c02496c93246b4"
+    },
+    {
+      "path": "scripts/godaddy-deploy.js",
+      "bytes": 3120,
+      "sha256": "043de10ddd9d549e99f59ab8ae95c77e30d3a47fe92280f0d2454f130b9c62ad"
     },
     {
       "path": "scripts/maintenance.js",
