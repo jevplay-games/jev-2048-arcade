@@ -127,8 +127,10 @@ async function route(request, env) {
     await store.limit('bootstrap:' + await sha256(env.APP_SIGNING_KEY + ip), 300, 3600);
     const {session, cookie} = await getSession(request, store, env, true);
     const user = session.user_id ? await store.get('SELECT id,display_name FROM users WHERE id=?', [session.user_id]) : null;
-    const recent = await store.all(`SELECT id,status,created_at,mode,ranked,state_json FROM matches
+    const recent = await store.all(`SELECT id,status,created_at,expires_at,mode,ranked,state_json FROM matches
       WHERE (user_id=? OR (user_id IS NULL AND session_id=?)) ORDER BY created_at DESC LIMIT 20`, [session.user_id, session.id]);
+    // An active row past its expiry only waits for its next access to be marked; offering it would resume a dead board.
+    for (const m of recent) if (m.status === 'active' && m.expires_at <= Date.now()) m.status = 'expired';
     const response = json({user, csrf: session.csrf, context: sessionContext(session), capabilities: {
       jev: Boolean(env.TYPESAFE_API_KEY), discord: discordConfigured(env), model: env.JEV_MODEL || DEFAULT_MODEL},
       matches: recent.map(m => ({id: m.id, status: m.status, createdAt: m.created_at, mode: m.mode, ranked: Boolean(m.ranked),

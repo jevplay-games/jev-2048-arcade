@@ -32,8 +32,9 @@ export async function createMatch(body, session, store, env) {
   const owner = session.user_id || session.id;
   await store.limit('starts:' + owner, 20, 3600);
   await store.run(`UPDATE matches SET status='expired',ranked=0,lease_token=NULL,lease_expires=NULL WHERE expires_at<? AND status='active'`, [Date.now()]);
-  const exists = await store.get(`SELECT id FROM matches WHERE status='active' AND (session_id=? OR (user_id IS NOT NULL AND user_id=?))`,
+  const activeMatch = () => store.get(`SELECT id FROM matches WHERE status='active' AND (session_id=? OR (user_id IS NOT NULL AND user_id=?))`,
     [session.id, session.user_id]);
+  const exists = await activeMatch();
   if (exists) throw new HttpError(409, 'Resume or resign your existing match before starting another.', 'active_match', {matchId: exists.id});
   const id = randomHex(16), seed = randomHex(), now = Date.now(), context = body.ranked ? sessionContext(session) : null;
   const moveLimit = env.TEST_MOVE_LIMIT ? Number(env.TEST_MOVE_LIMIT) : MOVE_LIMIT;
@@ -55,7 +56,11 @@ export async function createMatch(body, session, store, env) {
           context?.guildId ?? null, context?.channelId ?? null, 'active', now, now + 86400000, e.hash]],
       ['INSERT INTO events(match_id,seq,type,event_json,prev_hash,hash) VALUES(?,?,?,?,?,?)', [id, 1, e.type, canonical(e), ZERO_HASH, e.hash]]
     ]);
-  } catch { throw new HttpError(409, 'Another match was started concurrently.', 'active_match'); }
+  } catch {
+    // Two tabs opened together: name the match that won, so the losing page joins it instead of showing an empty board.
+    const winner = await activeMatch();
+    throw new HttpError(409, 'Another match was started concurrently.', 'active_match', winner ? {matchId: winner.id} : null);
+  }
   return {match: publicMatch(await store.get('SELECT * FROM matches WHERE id=?', [id])), events};
 }
 export async function bundleMetadata(m, env, internal = false) {

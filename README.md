@@ -39,7 +39,7 @@ The server creates `.data/arcade.sqlite` and private local signing/encryption ke
 
 On Windows PowerShell, the same `npm start` command works. To configure credentials, use `Copy-Item .env.example .env`; on macOS/Linux use `cp .env.example .env`.
 
-Opening `index.html` directly as a file is not supported: the included server supplies sessions, randomness, persistence, and opponent actions even in local practice.
+Opening `index.html` directly as a file is not supported: the included server supplies sessions, randomness, persistence, and opponent actions even in local practice. The one exception is a first visit while the game service is down: the page then runs an unranked, unrecorded practice board in the browser (`public/practice.js`), labelled as not Jev, and **New duel** tries the service again. A browser that has reached the service before gets an error and a retry instead, because a saved duel may be waiting.
 
 ### Live Jev
 

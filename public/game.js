@@ -1,6 +1,7 @@
 import {ACTION_NAMES, getLegalActions, simulateMove, tileValue, createDuel} from './core/rules.js';
 import {analyze, csv} from './core/analytics.js';
 import {verifyBundle, verifyChain} from './core/audit.js';
+import {startPractice, playPractice} from './practice.js';
 const $ = id => document.getElementById(id);
 const fmt = value => Number.isFinite(value) ? new Intl.NumberFormat(undefined, {maximumFractionDigits: 0}).format(value) : '—';
 const dec = (value, places = 2) => Number.isFinite(value) ? value.toFixed(places) : '—';
@@ -12,12 +13,12 @@ let me = null, match = null, events = [], busy = false, currentTab = 'decision',
   telemetryEnabled = store.get('telemetry', 'false') === 'true', telemetryQueue = [], telemetryTimer = null,
   leaderScope = 'world', leaderOffset = 0, nextLeaderOffset = null, autoOpponent = false;
 let bearer = null; // set only inside a Discord Activity, where cookies are not sent
-async function api(path, {method = 'GET', body} = {}) {
+async function api(path, {method = 'GET', body, timeoutMs = 60000} = {}) {
   const response = await fetch(path, {method, credentials: 'same-origin', headers: {
     ...(bearer ? {Authorization: `Bearer ${bearer}`} : {}),
     ...(body === undefined ? {} : {'Content-Type': 'application/json'}),
     ...(me?.csrf ? {'X-CSRF-Token': me.csrf} : {})},
-    ...(body === undefined ? {} : {body: JSON.stringify(body)}), signal: AbortSignal.timeout(60000)});
+    ...(body === undefined ? {} : {body: JSON.stringify(body)}), signal: AbortSignal.timeout(timeoutMs)});
   let data; try { data = await response.json(); } catch { throw new Error(`Server returned HTTP ${response.status}.`); }
   if (!response.ok) { const error = new Error(data.error || 'Request failed.'); Object.assign(error, {status: response.status, code: data.code, details: data.details}); throw error; }
   return data;
@@ -26,14 +27,14 @@ function status(text) { $('game-status').textContent = text; }
 function showError(error) { $('error-banner').textContent = typeof error === 'string' ? error : error.message; $('error-banner').hidden = false; }
 function clearError() { $('error-banner').hidden = true; }
 function telemetry(type, data = {}) {
-  if (!telemetryEnabled || !match || imported) return;
+  if (!telemetryEnabled || !match || match.offline || imported) return;
   telemetryQueue.push({id: crypto.randomUUID(), type, data});
   if (telemetryQueue.length > 100) telemetryQueue.shift();
   if (!telemetryTimer) telemetryTimer = setTimeout(flushTelemetry, 1500);
 }
 async function flushTelemetry() {
   telemetryTimer = null;
-  if (!telemetryEnabled || !match || imported) { telemetryQueue = []; return; }
+  if (!telemetryEnabled || !match || match.offline || imported) { telemetryQueue = []; return; }
   const batch = telemetryQueue.splice(0, 20);
   if (!batch.length) return;
   try { await api(`/api/matches/${match.id}/telemetry`, {method: 'POST', body: {events: batch}}); }
@@ -99,13 +100,15 @@ function renderMatch(details = null) {
   $('advance-jev').hidden = !match || match.status !== 'active' || state?.human.status === 'playing' || Boolean(imported);
   $('advance-jev').disabled = busy;
   if (state && !busy && replayRound === null) {
+    const record = match.offline ? 'Browser practice is not recorded.' : match.verified ? 'Replay verified.' : 'Verification pending.';
     if (imported) status('Inspecting an imported audit bundle. Gameplay is disabled.');
-    else if (match.status === 'complete') status(state.winner === 'draw' ? `Draw · ${fmt(state.human.score)} each. ${match.verified ? 'Replay verified.' : 'Verification pending.'}` :
-      `${state.winner === 'human' ? 'You win' : local ? 'The local opponent wins' : 'Jev wins'} · ${fmt(state.human.score)} to ${fmt(state.jev.score)}. ${match.verified ? 'Replay verified.' : 'Verification pending.'}`);
+    else if (match.status === 'complete') status(state.winner === 'draw' ? `Draw · ${fmt(state.human.score)} each. ${record}` :
+      `${state.winner === 'human' ? 'You win' : local ? 'The local opponent wins' : 'Jev wins'} · ${fmt(state.human.score)} to ${fmt(state.jev.score)}. ${record}`);
     else if (match.status === 'resigned') status('Match resigned. The recorded moves remain available for inspection.');
     else if (match.status === 'expired') status('Match expired. Start a new duel to continue playing.');
     else if (match.pending) status('A move is reserved. Retry it, or explicitly switch to local practice.');
     else if (state.human.status !== 'playing') status('Your board is finished. The opponent can continue; final score decides the match.');
+    else if (match.offline) status('Your move. Browser practice against a local heuristic, not Jev. New duel tries the game service again.');
     else status(local ? 'Local heuristic practice. Play your board to advance both boards.' : 'Your move. Jev evaluates its own board after your direction is locked.');
   }
   if (state && !busy && replayRound === null) {
@@ -164,6 +167,7 @@ function definitionList(id, values) {
 }
 async function syncEvents() {
   if (!match || imported) return;
+  if (match.offline) { renderDecision(); renderProvenance(); return; }
   if (eventSync) return eventSync;
   const id = match.id;
   eventSync = (async () => {
@@ -226,7 +230,8 @@ async function move(action, retry = false) {
   status(match.mode === 'local' ? 'Committing the round against the local heuristic…' : 'Your move is locked. Waiting for Jev’s decision…');
   const start = performance.now(), polling = setInterval(() => syncEvents().catch(() => {}), 800);
   try {
-    const response = await api(`/api/matches/${match.id}/step`, {method: 'POST', body}); match = response.match;
+    if (match.offline) { const played = await playPractice(match, body.humanAction); match = played.match; events.push(played.event); }
+    else match = (await api(`/api/matches/${match.id}/step`, {method: 'POST', body})).match;
     await syncEvents(); telemetry('round_network', {rttMs: performance.now() - start, revision: match.state.revision, success: true});
     lastSettled = performance.now();
   } catch (error) {
@@ -292,6 +297,7 @@ function chart(id, series, lines, label) {
 async function getBundle() {
   if (imported) return imported;
   if (!match) throw new Error('Start a match first.');
+  if (match.offline) throw new Error('Browser practice is not recorded, so it has no analytics, audit or export. Choose New duel to try the game service again.');
   await flushTelemetry(); return api(`/api/matches/${match.id}/bundle`);
 }
 async function refreshAnalytics() {
@@ -361,7 +367,7 @@ async function exportData(kind) {
   if (!match) return;
   telemetry('export_requested');
   try {
-    if (!imported && ['jsonl','rounds','candidates','cells'].includes(kind)) {
+    if (!imported && !match.offline && ['jsonl','rounds','candidates','cells'].includes(kind)) {
       const url = kind === 'jsonl' ? `/api/matches/${match.id}/bundle?format=jsonl` : `/api/matches/${match.id}/analytics?format=csv&table=${kind}`;
       const response = await fetch(url, {credentials: 'same-origin', headers: bearer ? {Authorization: `Bearer ${bearer}`} : {}});
       if (!response.ok) throw new Error('Export failed. The match must belong to your current session.');
@@ -405,7 +411,7 @@ async function loadLeaderboard() {
   }
 }
 async function refreshIdentity() {
-  me = await api('/api/me');
+  me = await api('/api/me', {timeoutMs: 12000}); store.set('visited', '1');
   $('auth-button').textContent = me.user ? `${me.user.display_name} · Sign out` : 'Sign in with Discord';
   $('auth-button').disabled = !me.user && !me.capabilities.discord;
   $('auth-button').title = me.capabilities.discord ? 'Discord identity for verified score tracking' : 'The host must configure Discord credentials first.';
@@ -440,7 +446,7 @@ function bind() {
   $('telemetry-toggle').checked = telemetryEnabled;
   $('evidence-toggle').checked = store.get('evidence', 'true') === 'true';
   $('decision-content').hidden = !$('evidence-toggle').checked;
-  $('new-game').addEventListener('click', () => { if (match?.status === 'active' && !imported) $('confirm-dialog').showModal(); else startMatch(); });
+  $('new-game').addEventListener('click', () => { if (!me || match?.offline) connect(); else if (match?.status === 'active' && !imported) $('confirm-dialog').showModal(); else startMatch(); });
   $('confirm-new').addEventListener('click', () => { $('confirm-dialog').close(); startMatch(); });
   $('cancel-new').addEventListener('click', () => $('confirm-dialog').close());
   $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());
@@ -516,20 +522,24 @@ function bind() {
   }
   requestAnimationFrame(frame);
 }
-async function boot() {
-  bind(); renderMatch();
+// True only if this browser has never reached the game service, so no saved duel can be waiting there. When storage
+// cannot be read that is unknown, and the answer is no. ("lastMatch" covers visits from before "visited" was kept.)
+function firstVisit() {
+  try { return localStorage.getItem('visited') === null && localStorage.getItem('lastMatch') === null; } catch { return false; }
+}
+// Opens the player's duel. Runs on page load, and again from New duel when the first try never reached the service.
+async function connect() {
+  clearError(); busy = true; renderMatch(); status('Starting your duel…');
   try {
-    // Launch proof survives the OAuth round trip only in sessionStorage, not a referrer or server URL.
-    const launch = new URLSearchParams(location.hash.slice(1)).get('launch');
-    if (launch) { sessionStorage.setItem('jevLaunch', launch); history.replaceState(null, '', location.pathname); }
-    if (new URLSearchParams(location.search).has('frame_id')) {
+    // startMatch() and loadMatch() clear the banner, so a failed Discord step is shown again once the match is on screen.
+    let contextError = null;
+    if (!bearer && new URLSearchParams(location.search).has('frame_id')) {
       try { bearer = (await (await import('/activity.js')).signInWithDiscord(api)).token; }
-      catch (error) { showError(`Could not sign in through Discord. ${error.message}`); }
+      catch (error) { contextError = `Could not sign in through Discord. ${error.message}`; showError(contextError); }
     }
     await refreshIdentity();
+    if (match?.offline) match = null;
     const pendingLaunch = sessionStorage.getItem('jevLaunch');
-    // loadMatch() clears the banner, so a failed claim is shown again once the match is on screen.
-    let contextError = null;
     if (pendingLaunch && me.user) {
       try { const response = await api('/api/context', {method: 'POST', body: {launchToken: pendingLaunch}}); me.context = response.context; }
       catch (error) { contextError = `Could not claim this Discord channel launch: ${error.message}`; showError(contextError); }
@@ -541,9 +551,25 @@ async function boot() {
     // startMatch() reads $('opponent'), which is already pinned to 'local' when
     // the Jev key is absent, so an auto-started game is never labeled jev
     // unless it really ran against the model; ranked stays gated on me.user.
-    if (me.activeMatchId) await loadMatch(me.activeMatchId);
+    // Both paths leave focus on the play area, so the first key press is a move.
+    if (me.activeMatchId) { await loadMatch(me.activeMatchId); $('play-region').focus({preventScroll: true}); }
     else await startMatch();
     if (contextError) showError(contextError);
-  } catch (error) { showError(error); status('The game needs its included server. Start it with npm start, then reload this page.'); }
+  } catch (error) {
+    showError(error);
+    // The service did not answer at all. Only a first visit gets a practice board: anyone else may have a saved duel.
+    if (!me && !bearer && firstVisit()) {
+      ({match, events} = await startPractice($('difficulty').value)); imported = null; analytics = null; replayRound = null;
+      showError('The game service is not responding. This is practice against a local heuristic in your browser, not Jev: unranked and not recorded.');
+      $('play-region').focus({preventScroll: true});
+    }
+  } finally { busy = false; renderMatch(); if (!match) status('Could not start your duel. Choose New duel to try again.'); }
+}
+async function boot() {
+  bind();
+  // Launch proof survives the OAuth round trip only in sessionStorage, not a referrer or server URL.
+  const launch = new URLSearchParams(location.hash.slice(1)).get('launch');
+  if (launch) { sessionStorage.setItem('jevLaunch', launch); history.replaceState(null, '', location.pathname); }
+  await connect();
 }
 boot();
