@@ -46,6 +46,37 @@ test('/api/me never offers an expired match as the one to resume', async t => {
   await f.DB.prepare('UPDATE matches SET expires_at=?').bind(Date.now() - 1000).run();
   const me = (await f.call('/api/me')).body; assert.equal(me.activeMatchId, null); assert.equal(me.matches[0].status, 'expired');
 });
+const signIn = async (f, id = '223344556677889900') => {
+  await f.DB.prepare("INSERT INTO users(id,display_name,created_at,last_seen_at) VALUES(?,'Player',1,1)").bind(id).run();
+  await f.DB.prepare('UPDATE sessions SET user_id=?').bind(id).run();
+};
+const jev = {TYPESAFE_API_KEY: 'fixture', FETCH: async (_url, options) => Response.json(fakeResponse(JSON.parse(options.body)))};
+test('a signed-in player gets an unranked duel on entry; New duel is the ranked choice and survives a reload', async t => {
+  const f = await setup(t, jev); await signIn(f);
+  const jar = {cookie: f.context().cookie}, page = await open(f, {jar}); await playable(page);
+  assert.match(page.text('auth-button'), /Player/); assert.equal(page.text('eligibility'), 'Jev · PRACTICE · UNRANKED');
+  assert.equal(page.sent('POST', /matches$/)[0].body.ranked, false); assert.equal(await count(f, 'ranked=1'), 0);
+  assert.match(page.text('game-status'), /unranked. New duel starts a ranked one/); await firstMove(page);
+  await page.$('new-game').click(); assert.equal(page.$('confirm-dialog').getAttribute('open'), '', 'a duel in progress is never dropped without asking');
+  await page.$('confirm-new').click(); await page.until(() => page.text('eligibility') === 'RANKED · DISCORD' && !page.$('new-game').disabled, 'the ranked duel');
+  assert.equal(await count(f, "ranked=1 AND status='active'"), 1); await firstMove(page);
+  const again = await open(f, {jar, storage: page.storage}); await playable(again);
+  assert.equal(again.text('eligibility'), 'RANKED · DISCORD'); assert.equal(round(again), 1); assert.equal(again.sent('POST', /matches/).length, 0); await firstMove(again);
+});
+test('a finished auto-started duel posts no score; a finished ranked one still does', async t => {
+  const f = await setup(t, {...jev, TEST_MOVE_LIMIT: '2'}); await signIn(f);
+  const results = async () => (await f.DB.prepare('SELECT COUNT(*) AS n FROM results').bind().first()).n;
+  const page = await open(f, {jar: {cookie: f.context().cookie}}); await playable(page);
+  await firstMove(page); await firstMove(page); assert.match(page.text('eligibility'), /VERIFIED · UNRANKED/); assert.equal(await results(), 0);
+  await page.$('new-game').click(); await page.until(() => page.text('eligibility') === 'RANKED · DISCORD' && !page.$('new-game').disabled, 'the ranked duel');
+  await firstMove(page); await firstMove(page); assert.match(page.text('eligibility'), /VERIFIED · RANKED/); assert.equal(await results(), 1);
+});
+test('retrying a failed start is still the automatic start, so it stays unranked', async t => {
+  const f = await setup(t, jev); await signIn(f); let failing = true;
+  const page = await open(f, {jar: {cookie: f.context().cookie}, serve: request => failing && request.method === 'POST' ? Response.json({error: 'Unavailable'}, {status: 503}) : handleApi(request, f.env)});
+  await page.until(() => !page.$('error-banner').hidden && !page.$('new-game').disabled, 'the error state');
+  failing = false; await page.$('new-game').click(); await playable(page); assert.equal(await count(f), 1); assert.equal(await count(f, 'ranked=1'), 0);
+});
 test('two tabs opening at once share one duel: the losing create names the winner', async t => {
   const f = await setup(t), create = () => f.call('/api/matches', 'POST', {difficulty: 'easy', mode: 'local', ranked: false});
   const results = await Promise.all([create(), create(), create()]), won = results.filter(r => r.status === 201), lost = results.filter(r => r.status === 409);

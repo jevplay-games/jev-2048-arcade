@@ -109,6 +109,7 @@ function renderMatch(details = null) {
     else if (match.pending) status('A move is reserved. Retry it, or explicitly switch to local practice.');
     else if (state.human.status !== 'playing') status('Your board is finished. The opponent can continue; final score decides the match.');
     else if (match.offline) status('Your move. Browser practice against a local heuristic, not Jev. New duel tries the game service again.');
+    else if (!local && !match.ranked && me?.user) status('Your move. This duel is unranked. New duel starts a ranked one.');
     else status(local ? 'Local heuristic practice. Play your board to advance both boards.' : 'Your move. Jev evaluates its own board after your direction is locked.');
   }
   if (state && !busy && replayRound === null) {
@@ -200,12 +201,13 @@ async function loadMatch(id) {
     if (currentTab === 'analytics') await refreshAnalytics();
   } finally { busy = false; renderMatch(); }
 }
-async function startMatch() {
+// auto: the page opened this duel, nobody asked for it, so it is unranked. A signed-in player's own New duel against Jev is ranked.
+async function startMatch({auto = false} = {}) {
   clearError(); busy = true; renderMatch();
   try {
     if (match?.status === 'active' && !imported) await api(`/api/matches/${match.id}/control`, {method: 'POST', body: {action: 'resign'}});
     const mode = $('opponent').value, difficulty = $('difficulty').value;
-    const response = await api('/api/matches', {method: 'POST', body: {mode, difficulty, ranked: Boolean(me.user && mode === 'jev')}});
+    const response = await api('/api/matches', {method: 'POST', body: {mode, difficulty, ranked: Boolean(!auto && me.user && mode === 'jev')}});
     match = response.match; lastServerMatchId = match.id; imported = null; events = response.events; analytics = null; replayRound = null;
     store.set('difficulty', difficulty); store.set('lastMatch', match.id); lastSettled = performance.now();
     $('candidate-table').replaceChildren(emptyRow(7, 'Play a move to inspect the decision.')); $('decision-json').textContent = 'No decisions yet.';
@@ -446,7 +448,7 @@ function bind() {
   $('telemetry-toggle').checked = telemetryEnabled;
   $('evidence-toggle').checked = store.get('evidence', 'true') === 'true';
   $('decision-content').hidden = !$('evidence-toggle').checked;
-  $('new-game').addEventListener('click', () => { if (!me || match?.offline) connect(); else if (match?.status === 'active' && !imported) $('confirm-dialog').showModal(); else startMatch(); });
+  $('new-game').addEventListener('click', () => { if (!me || !match || match.offline) connect(); else if (match?.status === 'active' && !imported) $('confirm-dialog').showModal(); else startMatch(); });
   $('confirm-new').addEventListener('click', () => { $('confirm-dialog').close(); startMatch(); });
   $('cancel-new').addEventListener('click', () => $('confirm-dialog').close());
   $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());
@@ -550,10 +552,11 @@ async function connect() {
     // the server's active-match check still owns duplicate prevention.
     // startMatch() reads $('opponent'), which is already pinned to 'local' when
     // the Jev key is absent, so an auto-started game is never labeled jev
-    // unless it really ran against the model; ranked stays gated on me.user.
+    // unless it really ran against the model. It is unranked for everyone; a
+    // saved ranked duel stays ranked when it is resumed.
     // Both paths leave focus on the play area, so the first key press is a move.
     if (me.activeMatchId) { await loadMatch(me.activeMatchId); $('play-region').focus({preventScroll: true}); }
-    else await startMatch();
+    else await startMatch({auto: true});
     if (contextError) showError(contextError);
   } catch (error) {
     showError(error);

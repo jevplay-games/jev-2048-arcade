@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "3a0b067c228a0eabae118cc8da27a24cdfb0d8026b7c0f8f1274c5ed58546fe1",
+  "sourceSHA256": "69bae55f910365e3904802da675a7804929a17ebf742c3dc1218380591601c3f",
   "files": [
     {
       "path": "bench/run.js",
@@ -145,13 +145,13 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 43057,
-      "sha256": "b9582355071676cc317746c2202747e7159816884023beb9f729f587aa766453"
+      "bytes": 43422,
+      "sha256": "f8ddb5d9507dd4a058e6e4eab1ff6a3e874820d19a40ba6ddf4695fbdd2be89f"
     },
     {
       "path": "public/index.html",
-      "bytes": 18191,
-      "sha256": "4165097aa141087158e5cddf9e32c89cad60c99903eaba5db71ea35d7876fd6b"
+      "bytes": 18268,
+      "sha256": "58beccd2cc8e031902b61a600bd73aca46eaca8410b90ff9cc76461636eaeb89"
     },
     {
       "path": "public/practice.js",
@@ -320,8 +320,8 @@
     },
     {
       "path": "tests/startup.test.js",
-      "bytes": 10557,
-      "sha256": "d58fcc41222e6e7308bf50cfb965e55d53795f0e3481d563e2c0c6c12c8c2248"
+      "bytes": 13687,
+      "sha256": "57ca28dab020c3f9eff40ca0b3e68498004abca1c04442c9c42f762fbcd1d4e5"
     },
     {
       "path": "wrangler.jsonc",

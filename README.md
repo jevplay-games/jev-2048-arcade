@@ -126,7 +126,7 @@ See [DEPLOYMENT.md](docs/DEPLOYMENT.md) for OAuth redirect configuration, the ap
 
 The account login uses `identify`. Guild/channel association is established separately by a signature-verified interaction and a short-lived launch token bound to the same Discord user. Browser-supplied community IDs are never accepted as proof. Community entitlement is recent launch-time context, not a continuously synchronized permission model.
 
-Ranked play requires both Discord login and live Jev. Guests can practice and read the World leaderboard. Signing in never retroactively upgrades a guest match.
+Ranked play requires both Discord login and live Jev. The duel the page opens by itself is always unranked; a signed-in player's **New duel** against Jev is ranked. Guests can practice and read the World leaderboard. Signing in never retroactively upgrades a guest match.
 
 ### Tests and examples
 
