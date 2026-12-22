@@ -43,7 +43,7 @@ Create/use your own Discord application. This package does not create an applica
 6. Set DISCORD_ALLOWED_CHANNELS to comma-separated `guild-id:channel-id` pairs. Only ordinary guild text channels in this allowlist can issue game launch links.
 7. Invoke `/2048` in a test channel, follow the ephemeral link, and log in as the invoking account. Forwarding that token to a different account must fail.
 
-A successful login alone gives World eligibility. A current signed channel launch adds Server/Channel attribution when a **new ranked Jev match** is created. It does not upgrade earlier guest or local matches. Context expires after fifteen minutes for new use, while existing match attribution is retained.
+A successful login alone gives World eligibility. A current signed channel launch adds Server/Channel attribution when a **new ranked Jev match** is created. The match that opens with the page is unranked, so the player starts that one with New duel. It does not upgrade earlier guest or local matches. Context expires after fifteen minutes for new use, while existing match attribution is retained.
 
 ## Cloudflare Worker, Static Assets and D1
 

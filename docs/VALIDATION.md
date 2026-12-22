@@ -6,7 +6,9 @@ Build environment: Node.js 22.16.0; native SQLite; Python 3 with Playwright; loc
 
 | Check | Observed result |
 |---|---|
-| Node unit/integration/security/analytics suite | 35 tests passed; zero failures or skips |
+| Node unit/integration/security/analytics suite | 100 tests passed; zero failures or skips (2026-12-22, Node 22.24.0) |
+| Reports API, evidence and audit | 18 of those tests: scope and owner access, denominators, SQL sample against event-by-event log, failed and retried turns, planted-secret allowlist check, no ID of another player in any public response, exact ties, provider rounding in the audit with settlement unchanged, older journals, paging |
+| Reports page | 10 of those tests run the real page script in a small stand-in DOM: view switching, untouched duel, keyboard, Jev log, flag, review and save with no request sent, no rows left from another scope, hidden tabs included. No layout or real browser |
 | Exhaustive short-line rule enumeration | 1,296 lines × 4 directions = 5,184 directional cases, plus explicit merge fixtures |
 | Rule properties | Mass preservation during movement, score arithmetic, no double merge, immutable inputs, valid spawning, terminal and move-cap behavior |
 | RNG and cryptography | Deterministic spawn vectors, equal initialization, probability mass, commitment, encryption and signed-token round trips |
@@ -26,7 +28,7 @@ Raw outputs: `test-report.txt`, `coverage.txt`, `browser-test-report.json`. The 
 
 Normal browser navigation was blocked by the build environment's managed Chromium policy, and an alternate Playwright browser could not be fetched. That policy was not changed or bypassed. The executed `tests/browser_bridge.py` harness injects the actual static assets into an isolated DOM and bridges fetch calls to the actual loopback server through Python. It uses test-only storage and SHA-256 shims in the isolated origin.
 
-This exercises rendering, DOM event handling, game logic, UI state transitions and real API responses. It does **not** exercise native browser-origin cookies, CORS, CSP, TLS, OAuth redirects, or production network routing. Screenshots are actual rendered application output from that harness, not mockup images. The supplied `tests/browser_smoke.py` is a normal-navigation smoke test to run in a staging environment where normal browser navigation is available.
+This exercises rendering, DOM event handling, game logic, UI state transitions and real API responses. It does **not** exercise native browser-origin cookies, CORS, CSP, TLS, OAuth redirects, or production network routing. Screenshots are actual rendered application output from that harness, not mockup images; they predate the Reports view. The bridge and smoke scripts were updated for Reports on 2026-12-22 but not run, because no browser was available there. The supplied `tests/browser_smoke.py` is a normal-navigation smoke test to run in a staging environment where normal browser navigation is available.
 
 Reproduce the executed bridge check with the local server running, Python Playwright installed and a local Chromium executable:
 

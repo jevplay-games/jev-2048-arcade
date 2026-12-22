@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "56f7091562f69b8bbed9309657f371a64026d4042ecc00155dfbac89e728f644",
+  "sourceSHA256": "21e91a92627eaedc15f0d4c70a05e2971a3a12d1a55d4beef75cd5ef32d8aa64",
   "files": [
     {
       "path": "bench/run.js",
@@ -20,8 +20,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 915,
-      "sha256": "2710e9d3a29f57a9a4f8b5a5ae6f748f07cb0f7b41a3e2e72fa2b7378b23d3a3"
+      "bytes": 997,
+      "sha256": "255f36ea1f2bb6bd53802f564c41bca25c34b730ef31a7395087ca9861550c56"
     },
     {
       "path": "public/_headers",
@@ -30,8 +30,8 @@
     },
     {
       "path": "public/activity.js",
-      "bytes": 797,
-      "sha256": "ab3881137a7f51cd8d98e57aaabd1f70dfbe129117147bdee7c950f5f19217fc"
+      "bytes": 1224,
+      "sha256": "12369d62c516b43f7a8a74d2648e62e4346cebf246ea9f6f4110761eaae72ffd"
     },
     {
       "path": "public/art/tile.svg",
@@ -50,13 +50,13 @@
     },
     {
       "path": "public/brand/brand.css",
-      "bytes": 24879,
-      "sha256": "55744adbcefb36c65f35cad77994ab0c3436ec5de524fd9a57cfb3b7194e38e7"
+      "bytes": 27517,
+      "sha256": "9353a5912be8e753174d49f9153d1643127ab76e049ff6a0de5f2f8925056cae"
     },
     {
       "path": "public/brand/brand.js",
-      "bytes": 3484,
-      "sha256": "34a9382ddc340f1e67ac26b42c6949eff5bd4df3f41562524986a4ad273b80ae"
+      "bytes": 6139,
+      "sha256": "2b6ce07eff06330b48d4fda0d7e9397c7fac2b3efbdabb6429fe3fa62fe6951b"
     },
     {
       "path": "public/brand/favicon-32.png",
@@ -120,8 +120,8 @@
     },
     {
       "path": "public/core/audit.js",
-      "bytes": 9447,
-      "sha256": "4a19e514733f13d2b3804f7777275adbe78dce144177bf8a761566c8fcaef324"
+      "bytes": 10405,
+      "sha256": "c229d35825d857ae5e8b5b67de764f331959052d81572a27d58e3af7a90722da"
     },
     {
       "path": "public/core/crypto.js",
@@ -140,18 +140,43 @@
     },
     {
       "path": "public/game.css",
-      "bytes": 24073,
-      "sha256": "96da4a95792cdc53d92452f9f21d8afbc7b60f6f424505294da10153b69d1741"
+      "bytes": 24074,
+      "sha256": "b8c6060f6fd5d225912b05ef5aa251360be1422bb50b5d170fc9b9e03418a79c"
     },
     {
       "path": "public/game.js",
-      "bytes": 40942,
-      "sha256": "f1be61defc03f545f8222ed53eedf944df2e1ea6e4aac32f0b7611df3e17c1d9"
+      "bytes": 49082,
+      "sha256": "b80b24d3a6c25e5bb9a5ec627700aeb2376e150094622b9c356e4a4027c3d5e4"
     },
     {
       "path": "public/index.html",
-      "bytes": 18191,
-      "sha256": "4165097aa141087158e5cddf9e32c89cad60c99903eaba5db71ea35d7876fd6b"
+      "bytes": 21985,
+      "sha256": "dc3198b57c9ca01b453246e7091a183c6e074328791247324cb7d4d56cb0b00c"
+    },
+    {
+      "path": "public/practice.js",
+      "bytes": 2058,
+      "sha256": "0ee3bc9d7867dfd8b6a1577c5a78da35e8802ed7e94613d1dc4256977bea7ba2"
+    },
+    {
+      "path": "public/report-core.js",
+      "bytes": 19022,
+      "sha256": "53f53012d996c78839e80065f6e3e714ec060579d1b10cc636ef4abae1f6b323"
+    },
+    {
+      "path": "public/report-model.js",
+      "bytes": 17890,
+      "sha256": "b722f606193bd945425e3769e72f25946f0d1470569545f13e9956becba318c0"
+    },
+    {
+      "path": "public/reports.css",
+      "bytes": 8556,
+      "sha256": "87f640f2baf028bce7da711af975a999f5e2f6c56654aeb22dc1af071310f57f"
+    },
+    {
+      "path": "public/reports.js",
+      "bytes": 33528,
+      "sha256": "4bfdecbce19c9fa2d5a7993c58504515d4f2579d9bd6941e82b58e8a32a6b655"
     },
     {
       "path": "public/vendor/discord-embedded-app-sdk.js",
@@ -172,6 +197,11 @@
       "path": "scripts/generate-contract-example.js",
       "bytes": 3389,
       "sha256": "d924b4d403a178671c968bf4e6d6886fbceefd95e2e7764ce5c02496c93246b4"
+    },
+    {
+      "path": "scripts/godaddy-deploy.js",
+      "bytes": 3120,
+      "sha256": "043de10ddd9d549e99f59ab8ae95c77e30d3a47fe92280f0d2454f130b9c62ad"
     },
     {
       "path": "scripts/maintenance.js",
@@ -205,8 +235,8 @@
     },
     {
       "path": "server/app.js",
-      "bytes": 16841,
-      "sha256": "b88dff79c1e9a60784986ea5bd43334c19042b55afec7b0a5a2adbf4a63454f4"
+      "bytes": 17614,
+      "sha256": "9f13d2d0b1007d217fffd02318724046912d5bb4ca985927c0214ef7220ecf03"
     },
     {
       "path": "server/auth.js",
@@ -230,8 +260,13 @@
     },
     {
       "path": "server/matches.js",
-      "bytes": 15921,
-      "sha256": "c98907d2892230fef4eabbb405e10e7eb31a49d80c29edc831c8f7471580e7be"
+      "bytes": 16191,
+      "sha256": "01ac0ff98772e182c08eb09cf0e4322534ad064817eb3b982aac0b0d1db90ae8"
+    },
+    {
+      "path": "server/reports.js",
+      "bytes": 12077,
+      "sha256": "3589e574e3d821392f25b189f0cfcb7807e97b39a9e44539a75ea3699352fed7"
     },
     {
       "path": "server/sqlite.js",
@@ -260,13 +295,13 @@
     },
     {
       "path": "tests/browser_bridge.py",
-      "bytes": 7324,
-      "sha256": "8cf471faeb7375f1814a5bb88c3761348215144ba3bdaa8bccaa827abf75fa17"
+      "bytes": 7323,
+      "sha256": "a3f42fa4cdbd565f36dc738b300f3f73fa9d6f5a0c6d874bf94fc2237703b8fb"
     },
     {
       "path": "tests/browser_smoke.py",
-      "bytes": 1950,
-      "sha256": "49dfa7ea5e9e779c75cb0833bcc9d9691eb0e36519679c39f4c8b813505ff809"
+      "bytes": 2525,
+      "sha256": "7b31d8ee2bb8b31f3d3dcbc3b4b2fee8cebef3185f7ab93f92412ae6314dfd63"
     },
     {
       "path": "tests/http-fixture.js",
@@ -277,6 +312,11 @@
       "path": "tests/jev.test.js",
       "bytes": 2836,
       "sha256": "3b193232a0a28e267fb4e937f7d0d366ded8dec6776b923c7f2a161746879c32"
+    },
+    {
+      "path": "tests/page-fixture.js",
+      "bytes": 9241,
+      "sha256": "50ed8336efb594e9f9d8cd7122510bdf4a29214278c0cb5d1ed35379c69a7f10"
     },
     {
       "path": "tests/perf-equivalence.test.js",
@@ -294,6 +334,16 @@
       "sha256": "59df05bde857bf4f73799bdc14fc1ace0beb98f1090dbafdeb527ab41545ef57"
     },
     {
+      "path": "tests/reports-page.test.js",
+      "bytes": 19649,
+      "sha256": "1db0cc30445b7b5208691afc5f6386ccc5a7c9bb6b7e1206b5d92377d70e02ae"
+    },
+    {
+      "path": "tests/reports.test.js",
+      "bytes": 30440,
+      "sha256": "b4c21cb52ddf58ab45ab1ef8881584cc8f17f9f0a034f2dfad589f625520cfbb"
+    },
+    {
       "path": "tests/rules.test.js",
       "bytes": 4999,
       "sha256": "a44c317d73b3d62ee394e2b81e44ec16f3117f055355134116bd3d446ab72977"
@@ -302,6 +352,11 @@
       "path": "tests/security.test.js",
       "bytes": 10208,
       "sha256": "e56e20033b6650d41d9eab7bd2d8e4abb765d1babe56d25c4644be251e23933c"
+    },
+    {
+      "path": "tests/startup.test.js",
+      "bytes": 13687,
+      "sha256": "57ca28dab020c3f9eff40ca0b3e68498004abca1c04442c9c42f762fbcd1d4e5"
     },
     {
       "path": "wrangler.jsonc",
