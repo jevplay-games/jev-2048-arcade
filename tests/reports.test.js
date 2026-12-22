@@ -6,6 +6,9 @@ import {fixture} from './http-fixture.js';
 import {fakeResponse} from './provider-fixture.js';
 import {handleApi} from '../server/app.js';
 import {getLegalActions} from '../public/core/rules.js';
+import {PROVIDER_ROUNDING, verifyBundle} from '../public/core/audit.js';
+import {sha256} from '../public/core/crypto.js';
+import {validateResponse} from '../server/jev.js';
 import {applyFilters, decisionSections, explore, flagEvidence, overview, parseFilters, players, rate, safeVersion, scrub, streaks, trend, wilson} from '../public/report-core.js';
 import {SPEC, buildEvidence, compactTurn, groupTurns, turnDetail} from '../public/report-model.js';
 const answer = async (_url, options) => Response.json(fakeResponse(JSON.parse(options.body)));
@@ -184,4 +187,31 @@ test('aggregation helpers keep denominators, order and gaps honest', () => {
   const filters = parseFilters(new URLSearchParams('sort=closest&period=30d'), {difficulties: ['easy']}); assert.equal(explore(rows, filters, SPEC).rows[0].margin, 0); assert.equal(applyFilters(rows, filters, start + 33 * day).length, 2);
   assert.equal(players([...rows, row(5, 'win', {player: 'q', name: 'P'})], SPEC).total, 2, 'two players with one name stay two players'); assert.equal(overview(rows, filters, SPEC).kpis[1].value.n, 4);
   assert.equal(scrub('call +1 (513) 555-0100 now'), 'call [removed] now'); assert.equal(scrub('see www.x.test/a?b=c'), 'see [removed]'); assert.equal(safeVersion('jev-1.13.0'), 'jev-1.13.0'); assert.equal(safeVersion('2048-factorized-v1'), '2048-factorized-v1'); assert.equal(safeVersion('sk-live-abc'), null); assert.equal(safeVersion('Tim Smith'), null);
+});
+test('the audit accepts every answer rounded as Jev rounds it, still refuses anything else, and never changes who is ranked', async t => {
+  // Distributions from a fixed sequence, each rounded to two decimals the way the provider does.
+  let seed = 7; const next = () => (seed = seed * 48271 % 2147483647) / 2147483647, two = v => Math.round(v * 100) / 100;
+  const answer = request => { const r = fakeResponse(request); for (const a of Object.values(r.answers)) { const raw = Array.from({length: 5}, () => next() + .05), sum = raw.reduce((x, y) => x + y), p = raw.map(v => v / sum); Object.assign(a, {score: two(p.reduce((s, v, i) => s + v * i, 0)), probabilities: Object.fromEntries(p.map((v, i) => [i, two(v)]))}); } return r; };
+  const f = await setup(t, {TEST_MOVE_LIMIT: '12', FETCH: async (_u, o) => Response.json(answer(JSON.parse(o.body)))}); await signIn(f);
+  let m = (await f.call('/api/matches', 'POST', {difficulty: 'jev', mode: 'jev', ranked: true})).body.match; const id = m.id;
+  for (let i = 0; i < 12; i++) { const r = await f.call(`/api/matches/${id}/step`, 'POST', {requestId: `rounding-request-${i}`, expectedRevision: m.state.revision, humanAction: getLegalActions(m.state.human)[0] ?? null}); assert.equal(r.status, i < 11 ? 200 : 500, 'play accepts the answers; only settlement refuses them'); m = r.body.match; }
+  const bundle = (await f.call(`/api/matches/${id}/bundle`)).body, audit = await f.call(`/api/matches/${id}/verify`); assert.equal(audit.status, 200, JSON.stringify(audit.body)); const report = audit.body;
+  assert.ok(report.roundedAnswers > 0); assert.ok(report.nativeDecisions > 0); assert.equal(report.rounds, 12); assert.equal(report.rankedEligible, false); assert.equal((await verifyBundle(bundle, {requireComplete: true})).roundedAnswers, report.roundedAnswers);
+  await assert.rejects(() => verifyBundle(bundle, {requireComplete: true, strictRounding: true}), /Inconsistent recorded probabilities/);
+  const row = await f.DB.prepare('SELECT status,verified,ranked FROM matches WHERE id=?').bind(id).first(); assert.deepEqual({...row}, {status: 'complete', verified: 0, ranked: 1}); assert.equal((await f.DB.prepare('SELECT COUNT(*) AS n FROM results').bind().first()).n, 0, 'settlement is unchanged');
+  // A correctly re-hashed journal whose numbers are off by more than rounding is still refused, by both checks.
+  const forge = async change => { const b = structuredClone(bundle), hashes = new Map(); let prev = '0'.repeat(64);
+    for (const e of b.events) { if (e.type === 'jev_response') { const old = await sha256(e.data.response); for (const a of Object.values(e.data.response.answers)) change(a); hashes.set(old, await sha256(e.data.response)); }
+      if (e.type === 'round_committed' && e.data.decision.source === 'jev') { e.data.decision.responseHash = hashes.get(e.data.decision.responseHash); for (const c of e.data.decision.candidates) for (const a of Object.values(c.dimensions)) change(a); }
+      e.prevHash = prev; delete e.hash; prev = e.hash = await sha256(e); } b.head = prev; return b; };
+  assert.equal((await verifyBundle(await forge(() => {}))).ok, true, 'the forging helper itself is sound');
+  for (const change of [a => { a.probabilities[0] = Math.min(1, a.probabilities[0] + .06); }, a => { a.probabilities = {0: 1, 1: 0, 2: 0, 3: 0, 4: 0}; }]) { const b = await forge(change); for (const strictRounding of [false, true]) await assert.rejects(() => verifyBundle(b, {strictRounding}), /Inconsistent recorded probabilities/); }
+  // The audit and the live check agree on the bound itself.
+  const request = {model: 'm', questions: {q: {type: 'score', criteria: ['a', 'b', 'c', 'd', 'e']}}}, legend = {0: 'a', 1: 'b', 2: 'c', 3: 'd', 4: 'e'}, live = (score, probabilities) => { try { validateResponse({model: 'm', answers: {q: {type: 'score', score, confidence: 1, legend, probabilities}}}, request); return true; } catch { return false; } };
+  for (const off of [PROVIDER_ROUNDING.total - .001, PROVIDER_ROUNDING.total + .001]) assert.equal(live(0, {0: 1 - off, 1: 0, 2: 0, 3: 0, 4: 0}), off < PROVIDER_ROUNDING.total);
+  for (const off of [PROVIDER_ROUNDING.mean - .001, PROVIDER_ROUNDING.mean + .001]) assert.equal(live(2 + off, {0: 0, 1: 0, 2: 1, 3: 0, 4: 0}), off < PROVIDER_ROUNDING.mean);
+});
+test('an ordinary finished match audits and settles exactly as before', async t => {
+  const f = await setup(t); await signIn(f); const m = await play(f, {ranked: true}), bundle = (await f.call(`/api/matches/${m.id}/bundle`)).body, options = {requireComplete: true};
+  assert.equal(m.verified, true); const report = await verifyBundle(bundle, options); assert.equal(report.roundedAnswers, 0); assert.equal(report.rankedEligible, true); assert.deepEqual(await verifyBundle(bundle, {...options, strictRounding: true}), report); assert.equal((await f.DB.prepare('SELECT COUNT(*) AS n FROM results').bind().first()).n, 1);
 });

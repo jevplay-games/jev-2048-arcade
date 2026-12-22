@@ -31,12 +31,19 @@ export async function verifyChain(events, expectedHead = null) {
   if (expectedHead && previous !== expectedHead) throw new Error('Trusted event head mismatch.');
   return {events: seq, head: previous};
 }
-export async function verifyBundle(bundle, {requireComplete = false, expectedHead = null} = {}) {
+/** Jev rounds a score and its five probabilities to two decimals, so a faithful answer can miss a sum of 1 by .025 and its own
+ *  mean by .055. PROVIDER_ROUNDING is what server/jev.js accepts during play. STRICT_ROUNDING is the older, tighter bound that
+ *  still decides whether a finished match may be ranked. */
+export const PROVIDER_ROUNDING = {total: .03, mean: .06}, STRICT_ROUNDING = {total: .002, mean: .025};
+/** Replays and checks a bundle. An audit accepts provider rounding and reports how many answers needed it (roundedAnswers); such a
+ *  match is never reported as eligible for ranking. Settlement passes strictRounding and refuses those answers, as it always has. */
+export async function verifyBundle(bundle, {requireComplete = false, expectedHead = null, strictRounding = false} = {}) {
   const manifest = bundle.manifest;
   let chainHead = ZERO_HASH, chainCount = 0, state = null;
   if (!manifest || manifest.rulesVersion !== RULES_VERSION || manifest.rngVersion !== RNG_VERSION)
     throw new Error('Unsupported replay version.');
-  let rounds = 0, nativeDecisions = 0, practice = manifest.mode === 'local';
+  const allowed = strictRounding ? STRICT_ROUNDING : PROVIDER_ROUNDING;
+  let rounds = 0, nativeDecisions = 0, roundedAnswers = 0, practice = manifest.mode === 'local';
   const requests = new Map(), responses = new Map();
   let reserved = null;
   for await (const e of bundle.events) {
@@ -103,7 +110,9 @@ export async function verifyBundle(bundle, {requireComplete = false, expectedHea
             !Number.isFinite(probabilities[j]) || probabilities[j] < 0 || probabilities[j] > 1)) throw new Error('Invalid recorded probabilities.');
           const total = Object.values(probabilities).reduce((sum, p) => sum + p, 0);
           const mean = Object.entries(probabilities).reduce((sum, [level, p]) => sum + Number(level) * p, 0);
-          if (Math.abs(total - 1) > .002 || Math.abs(mean - answer.score) > .025) throw new Error('Inconsistent recorded probabilities.');
+          const beyond = bound => Math.abs(total - 1) > bound.total || Math.abs(mean - answer.score) > bound.mean;
+          if (beyond(allowed)) throw new Error('Inconsistent recorded probabilities.');
+          if (beyond(STRICT_ROUNDING)) roundedAnswers++;
           utility += profile.weights[i] * answer.score / 4;
         }
         if (!Number.isFinite(c.utility) || Math.abs(c.utility - utility) > 1e-10) throw new Error('Policy utility mismatch.');
@@ -124,7 +133,7 @@ export async function verifyBundle(bundle, {requireComplete = false, expectedHea
   if (requiredHead && chainHead !== requiredHead) throw new Error('Trusted event head mismatch.');
   if (requireComplete && (state.status !== 'complete' || !bundle.seed)) throw new Error('Complete seeded replay required.');
   if (bundle.finalState && canonical(bundle.finalState) !== canonical(state)) throw new Error('Final state mismatch.');
-  return {ok: true, events: chainCount, head: chainHead, rounds, state, nativeDecisions, seedVerified: Boolean(bundle.seed),
-    complete: state.status === 'complete', rankedEligible: Boolean(manifest.ranked && !practice && state.status === 'complete'),
+  return {ok: true, events: chainCount, head: chainHead, rounds, state, nativeDecisions, roundedAnswers, seedVerified: Boolean(bundle.seed),
+    complete: state.status === 'complete', rankedEligible: Boolean(manifest.ranked && !practice && state.status === 'complete' && !roundedAnswers),
     replayMethod: 'recorded-actions; no provider calls'};
 }

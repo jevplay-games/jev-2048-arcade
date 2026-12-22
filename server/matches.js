@@ -90,7 +90,7 @@ async function finalize(m, session, store, env) {
     AND status='complete' AND (lease_token IS NULL OR lease_expires<?)`, [token, now + LEASE_MS, m.id, now]);
   if (!locked.meta.changes) return m;
   try {
-    const bundle = {...await bundleMetadata(m, env, true), events: store.streamEvents(m.id, m.event_seq)}, report = await verifyBundle(bundle, {requireComplete: true, expectedHead: m.event_head});
+    const bundle = {...await bundleMetadata(m, env, true), events: store.streamEvents(m.id, m.event_seq)}, report = await verifyBundle(bundle, {requireComplete: true, expectedHead: m.event_head, strictRounding: true});
     // Verification may take longer on large traces; renew only while still owning this lease.
     await store.run('UPDATE matches SET lease_expires=? WHERE id=? AND lease_token=?', [Date.now() + LEASE_MS, m.id, token]);
     const statements = [];

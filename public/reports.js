@@ -105,8 +105,11 @@ export function createReports({api, model, subject, inspect, difficulties, rende
     fill(box, group, h('div', {class: 'rp-fields'}, fields), h('p', {class: 'rp-note'}, scope === 'mine' ? 'All your matches, practice included. Only you can see this.' : `Verified ranked matches against Jev ${scope === 'world' ? 'by every player' : `started from this Discord ${scope}`}. Names are the ones on the leaderboard. Other players’ move logs are never shown.`));
   }
   const sampleNote = s => s.capped ? `Based on the newest ${number(s.read)} of ${counted(s.total, 'match', 'matches')} in this period.` : `Showing ${number(s.matches)} of ${counted(s.total, 'match', 'matches')} in this period.`;
+  /** Scoped results exist only in the tab on screen, and only for the scope last asked for. Every load and every tab change
+   *  empties all three panels first, hidden ones too, and drops answers still on their way. A tab loads again when it opens. */
+  function clearScoped() { request++; for (const tab of ['record', 'players', 'matches']) fill($(`${tab}-panel`)); }
   async function load() {
-    const mine = ++request, tab = current, panel = $(`${tab}-panel`), scope = scopeOf(); renderFilters();
+    clearScoped(); const mine = request, tab = current, panel = $(`${tab}-panel`), scope = scopeOf(); renderFilters();
     if ((scope === 'server' || scope === 'channel') && !hasContext()) { fill(panel, h('p', {class: 'rp-empty'}, `Open the game from its Discord command to see this ${scope}. The link proves which ${scope} you came from, and it expires after a while.`)); return; }
     busy(panel, 'Loading…');
     const {sort, ...rest} = filters, query = new URLSearchParams({...rest, scope, sort: tab === 'matches' ? sort : 'newest', offset: String(tab === 'record' ? 0 : offset)});
@@ -219,5 +222,5 @@ export function createReports({api, model, subject, inspect, difficulties, rende
     const clear = saved && h('button', {type: 'button', class: 'button', on: {click: () => { writeFlag(flagKey(t.turn), null); move.value = ''; reason.value = ''; reset(); status.textContent = 'Flag removed.'; }}}, 'Remove flag');
     return h('section', {class: 'rp-block rp-flag'}, heading, h('p', {class: 'rp-note', id: 'flag-help'}, 'Pick the move you think was better and say why. Nothing is sent: you review a file and save it yourself. Leave out names and contact details.'), h('label', {class: 'rp-field'}, 'Better move', move), h('label', {class: 'rp-field'}, 'Why it is better', reason), h('div', {class: 'rp-actions'}, build, clear), status, review);
   }
-  return {show(tab) { if (tab !== current) offset = 0; current = tab; renderFilters(); return tab === 'log' ? loadLog({keepPage: log?.id === subject().id}) : load(); }, hideFilters() { $('report-filters').hidden = true; }, forget() { log = null; }};
+  return {show(tab) { if (tab !== current) offset = 0; current = tab; clearScoped(); renderFilters(); return tab === 'log' ? loadLog({keepPage: log?.id === subject().id}) : load(); }, leave() { clearScoped(); $('report-filters').hidden = true; }, forget() { log = null; }};
 }

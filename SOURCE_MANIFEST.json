@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "567b651f2a3bf37b832dc15a7de9d975de8eb207e238760655f913430d656830",
+  "sourceSHA256": "21e91a92627eaedc15f0d4c70a05e2971a3a12d1a55d4beef75cd5ef32d8aa64",
   "files": [
     {
       "path": "bench/run.js",
@@ -120,8 +120,8 @@
     },
     {
       "path": "public/core/audit.js",
-      "bytes": 9447,
-      "sha256": "4a19e514733f13d2b3804f7777275adbe78dce144177bf8a761566c8fcaef324"
+      "bytes": 10405,
+      "sha256": "c229d35825d857ae5e8b5b67de764f331959052d81572a27d58e3af7a90722da"
     },
     {
       "path": "public/core/crypto.js",
@@ -145,8 +145,8 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 48339,
-      "sha256": "8e2f393b6c1a7a7778f0beb6265f70e67f5a787598188c2600c97b3a469ce512"
+      "bytes": 49082,
+      "sha256": "b80b24d3a6c25e5bb9a5ec627700aeb2376e150094622b9c356e4a4027c3d5e4"
     },
     {
       "path": "public/index.html",
@@ -175,8 +175,8 @@
     },
     {
       "path": "public/reports.js",
-      "bytes": 33120,
-      "sha256": "2b17f3d6cca9054fe355fe951c60b3436b950fdd3f96ece56b3964b03b3cbeb8"
+      "bytes": 33528,
+      "sha256": "4bfdecbce19c9fa2d5a7993c58504515d4f2579d9bd6941e82b58e8a32a6b655"
     },
     {
       "path": "public/vendor/discord-embedded-app-sdk.js",
@@ -260,8 +260,8 @@
     },
     {
       "path": "server/matches.js",
-      "bytes": 16169,
-      "sha256": "75ccbff866a6610b1eb304950a5b86b4a3bd262b7291afdea6c7e828b1a460c3"
+      "bytes": 16191,
+      "sha256": "01ac0ff98772e182c08eb09cf0e4322534ad064817eb3b982aac0b0d1db90ae8"
     },
     {
       "path": "server/reports.js",
@@ -335,13 +335,13 @@
     },
     {
       "path": "tests/reports-page.test.js",
-      "bytes": 13942,
-      "sha256": "86c09394dfb9cd61779c6eae99f67e317ca567d3abdb3f055e17d995c84b4d8f"
+      "bytes": 19649,
+      "sha256": "1db0cc30445b7b5208691afc5f6386ccc5a7c9bb6b7e1206b5d92377d70e02ae"
     },
     {
       "path": "tests/reports.test.js",
-      "bytes": 25369,
-      "sha256": "2054c1d4a3920afc3ef25ffdc142b613f544e90bf27be56e4c3ea45586e5b863"
+      "bytes": 30440,
+      "sha256": "b4c21cb52ddf58ab45ab1ef8881584cc8f17f9f0a034f2dfad589f625520cfbb"
     },
     {
       "path": "tests/rules.test.js",

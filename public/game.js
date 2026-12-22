@@ -388,8 +388,14 @@ async function inspectMatch(id) {
   if (id === match?.id) return followLive('log');
   try {
     const loaded = (await api(`/api/matches/${id}`)).match; inspected = {match: loaded, events: []}; analytics = null; replayRound = null; reports.forget(); views.go('reports', 'log');
-  } catch (error) { reportError(error); }
+  } catch (error) {
+    if (!(error.status >= 500)) return reportError(error);
+    // A finished match that the ranking check refuses cannot be loaded that way, but its recorded evidence still can.
+    try { inspected = fromBundle(await api(`/api/matches/${id}/bundle`)); analytics = null; replayRound = null; reports.forget(); views.go('reports', 'log'); } catch { reportError(error); }
+  }
 }
+const fromBundle = bundle => ({bundle, events: bundle.events, match: {id: bundle.manifest.matchId, manifest: bundle.manifest, state: bundle.finalState, status: bundle.status || 'complete', mode: bundle.manifest.mode,
+  ranked: Boolean(bundle.ranked), verified: Boolean(bundle.verified), commitment: bundle.commitment, eventCount: bundle.events.length}});
 function followLive(tab = currentTab) { inspected = null; analytics = null; replayRound = null; reports.forget(); renderDecision(); renderProvenance(); views.go('reports', tab); }
 /** The full journal is only needed by the older panels, so it loads when one of them opens. */
 async function loadInspectedEvents() {
@@ -427,6 +433,7 @@ async function verifyEvidence() {
     const bundle = await getBundle(), result = await verifyBundle(bundle, {expectedHead: bundle.head || null});
     $('audit-status').textContent = `Verified ${fmt(result.events)} events and ${fmt(result.rounds)} rounds. ` +
       (result.seedVerified ? 'Committed seed and every spawn verified. ' : 'The active seed is hidden; spawn provenance is not yet independently verified. ') +
+      (result.roundedAnswers ? `Jev rounds its numbers to two decimals, and ${fmt(result.roundedAnswers)} of its answers add up only when that is allowed for. The stricter ranking check does not allow for it, so this match cannot count as a verified result. ` : '') +
       'No provider calls were made. This checks evidence consistency, not proof of unaided human play.';
   } catch (error) { $('audit-status').textContent = `Verification failed: ${error.message}`; reportError(error); }
   finally { $('verify-audit').disabled = false; }
@@ -464,7 +471,7 @@ async function showTab(tab) {
   for (const id of TABS) $(id + '-panel').hidden = id !== tab;
   try {
     if (REPORT_TABS.includes(tab)) { await reports.show(tab); return; }
-    reports.hideFilters();
+    reports.leave();
     if (tab === 'leaderboard') { leaderOffset = 0; await loadLeaderboard(); return; }
     if (['decision', 'replay'].includes(tab)) await loadInspectedEvents();
     if (currentTab !== tab) return;
@@ -550,8 +557,7 @@ function bind() {
     try {
       if (file.size > 128 * 1024 * 1024) throw new Error('Import exceeds the 128 MB browser limit. Use the offline CLI verifier.');
       const bundle = JSON.parse(await file.text()); await verifyBundle(bundle);
-      inspected = {imported: true, bundle, events: bundle.events, match: {id: bundle.manifest.matchId, manifest: bundle.manifest, state: bundle.finalState, status: bundle.status || 'complete', mode: bundle.manifest.mode,
-        ranked: false, verified: false, commitment: bundle.commitment, eventCount: bundle.events.length}};
+      inspected = {...fromBundle({...bundle, ranked: false, verified: false}), bundle, imported: true};
       analytics = null; replayRound = null; reports.forget(); await showTab('replay'); $('audit-status').textContent = 'Imported file passed consistency checks. It is here to inspect and is not an official score. Your match in Play is unchanged.';
     } catch (error) { reportError(error); } finally { event.target.value = ''; }
   });

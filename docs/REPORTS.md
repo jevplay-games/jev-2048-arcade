@@ -22,6 +22,7 @@ The server enforces these rules in `server/reports.js`; the page only mirrors th
 - **My record** is every match owned by the caller's session or Discord account, practice included.
 - **World, Server and Channel** hold verified ranked results only. Server and Channel need the caller's own live, signed launch context, as the leaderboard does. A filter cannot widen them.
 - Community rows carry the leaderboard display name and match totals. They carry no user, match, server or channel ID and no moves. A match ID appears only on the caller's own rows.
+- Record, Players and Matches hold results only while their tab is on screen. Every load, scope change, refusal and tab change empties all three, hidden ones included, and an answer that arrives late is dropped.
 - A turn log, turn detail or evidence file is served to the match owner only. Anyone else gets the same 404 as for a match that does not exist.
 - Limits: 120 report requests and 600 log requests per session per minute.
 
@@ -34,6 +35,12 @@ The server enforces these rules in `server/reports.js`; the page only mirrors th
 - **Baseline gap** is the best `baselineUtility` among the legal moves minus the one played. The baseline is this game's own bounded search, so a gap is a hint, not proof of a mistake. Values within a billionth of each other count as a match. Turns with one legal move are not measured.
 - Quality, confidence and decision time use turns whose recorded source is `jev`. Forced, heuristic, scripted and finished turns are counted by source and never judged as Jev.
 - **Share of requests** divides an error count by the requests sent to Jev in the sampled turns.
+
+## Audit and rounding
+
+Jev rounds each score and probability to two decimals, so a faithful answer can miss a total of 1, or its own average, by a little. Play accepts that (`server/jev.js`). The audit in Reports, the `/verify` endpoint and `npm run verify` accept the same bound and report how many answers needed it as `roundedAnswers`. Hashes, moves, spawns, scores and the chosen move are checked exactly as before.
+
+The check that settles a finished match (`finalize` in `server/matches.js`) keeps its older, tighter bound. A match with such an answer therefore stays unverified and unranked, its last move answers with an error, and the audit says it cannot count as a verified result. Reports can still open it.
 
 ## The Jev log
 

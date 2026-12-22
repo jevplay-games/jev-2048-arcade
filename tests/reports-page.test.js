@@ -88,3 +88,30 @@ test('rows from one scope never stay under another, whether the next one is refu
   scope('channel'); await page.until(() => /renew access/.test(page.text('leader-table')), 'the refusal'); late(); await new Promise(r => setTimeout(r, 50));
   assert.doesNotMatch(page.text('leader-table'), /player/); assert.match(page.text('leader-context'), /^CHANNEL · UNAVAILABLE/); assert.equal(page.$('leader-more').hidden, true);
 });
+test('leaving a scope empties Record, Players and Matches at once, hidden ones too, and drops late answers', async t => {
+  const f = await setup(t, {...jev, TEST_MOVE_LIMIT: '2'}), where = {guildId: '711100411', channelId: '822200522'}; let serial = 0;
+  const signIn = async (id, name) => { await f.DB.prepare('INSERT OR IGNORE INTO users(id,display_name,created_at,last_seen_at) VALUES(?,?,1,1)').bind(id, name).run(); await f.DB.prepare('UPDATE sessions SET user_id=?,context_json=?').bind(id, JSON.stringify({...where, subject: id, expiresAt: Date.now() + 600000})).run(); };
+  await signIn('223344556677889900', 'Teammate'); let m = (await f.call('/api/matches', 'POST', {difficulty: 'easy', mode: 'jev', ranked: true})).body.match;
+  for (let i = 0; i < 2; i++) m = (await f.call(`/api/matches/${m.id}/step`, 'POST', {requestId: `scope-request-${++serial}`, expectedRevision: m.state.revision, humanAction: getLegalActions(m.state.human)[0]})).body.match;
+  await signIn('998877665544332211', 'Viewer'); let hold = null, release = null;
+  const page = await open(f, {jar: {cookie: f.context().cookie}, serve: async request => { const response = await handleApi(request, f.env); if (hold?.(request.url)) await new Promise(done => { release = done; }); return response; }}); await playable(page);
+  const names = ['record', 'players', 'matches'], empty = (...tabs) => { for (const name of tabs) assert.equal(page.$(`${name}-panel`).textContent, '', `${name} still holds something`); }, off = name => names.filter(n => n !== name);
+  const chip = name => page.$('report-filters').querySelectorAll('[data-scope-filter]').find(b => b.textContent === name).click(), expire = at => f.DB.prepare("UPDATE sessions SET context_json=json_set(context_json,'$.expiresAt',?)").bind(at).run();
+  const fillServer = async () => { page.$('report-tab-record').click(); chip('This server'); await page.until(() => /1 finished/.test(page.text('record-panel')), 'the server record'); await tab(page, 'matches', () => /Teammate/.test(page.text('matches-panel'))); await tab(page, 'players', () => /Teammate/.test(page.text('players-panel'))); };
+  page.$('view-tab-reports').click(); await page.until(() => page.$('report-filters').children.length, 'the filters'); await fillServer(); empty(...off('players'));
+  // The grant expires and the server refuses the next scope.
+  await expire(1); chip('This channel'); assert.doesNotMatch(page.text('players-panel'), /Teammate/, 'cleared before the answer'); empty(...off('players')); await page.until(() => /could not load/.test(page.text('players-panel')), 'the refusal'); assert.doesNotMatch(page.text('players-panel'), /Teammate/); empty(...off('players'));
+  // The page itself knows the grant is gone.
+  await expire(Date.now() + 600000); await fillServer(); const now = Date.now; Date.now = () => now() + 3600000; try { chip('This channel'); } finally { Date.now = now; } assert.match(page.text('players-panel'), /from its Discord command/); empty(...off('players'));
+  // An answer for the old scope arrives after the scope changed, and another after the player opened a different tab.
+  hold = url => url.includes('/reports/players') && url.includes('scope=server'); chip('This server'); await page.until(() => release, 'the held answer'); hold = null; chip('World'); await page.until(() => /Teammate/.test(page.text('players-panel')), 'the world'); const world = page.text('players-panel'); release(); await new Promise(r => setTimeout(r, 40)); assert.equal(page.text('players-panel'), world);
+  release = null; hold = url => url.includes('/reports/matches?') && url.includes('scope=server'); chip('This server'); await page.until(() => /Teammate/.test(page.text('players-panel')), 'the server'); page.$('report-tab-matches').click(); await page.until(() => release, 'the held answer'); hold = null; page.$('report-tab-leaderboard').click(); release(); await new Promise(r => setTimeout(r, 40)); empty(...names);
+});
+test('a finished match the ranking check refuses over rounding can still be opened, and its audit says why', async t => {
+  const rounded = {0: .2, 1: .2, 2: .2, 3: .2, 4: .18}, answer = request => { const r = fakeResponse(request); for (const a of Object.values(r.answers)) Object.assign(a, {score: 1.96, probabilities: rounded}); return r; };
+  const f = await setup(t, {...jev, TEST_MOVE_LIMIT: '2', FETCH: async (_u, o) => Response.json(answer(JSON.parse(o.body)))}), m = (await f.call('/api/matches', 'POST', {difficulty: 'easy', mode: 'jev', ranked: false})).body.match; let state = m.state;
+  for (let i = 0; i < 2; i++) { const r = await f.call(`/api/matches/${m.id}/step`, 'POST', {requestId: `rounded-request-${i}`, expectedRevision: state.revision, humanAction: getLegalActions(state.human)[0]}); assert.equal(r.status, i ? 500 : 200); state = r.body.match?.state; }
+  const page = await open(f, {jar: {cookie: f.context().cookie}}); await playable(page); const live = cells(page); await page.$('view-tab-reports').click(); await tab(page, 'matches', () => page.$('matches-panel').querySelectorAll('[data-open-match]').length === 2);
+  await page.$('matches-panel').querySelectorAll('[data-open-match]')[1].click(); await page.until(() => /Match from/.test(page.text('subject-text')) && page.$('log-panel').querySelectorAll('[data-turn]').length === 2, 'the refused match');
+  await tab(page, 'replay', () => /Round 2/.test(page.text('replay-status'))); await page.$('verify-audit').click(); await page.until(() => /^Verified/.test(page.text('audit-status')), 'the audit'); assert.match(page.text('audit-status'), /answers add up only when that is allowed for.*cannot count as a verified result/); assert.deepEqual(cells(page), live);
+});
