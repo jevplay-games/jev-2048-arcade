@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "69bae55f910365e3904802da675a7804929a17ebf742c3dc1218380591601c3f",
+  "sourceSHA256": "b6b89ac3b2938c417debb7ce8fa0312b8108b89a7b8ecc87441813fa15e6612d",
   "files": [
     {
       "path": "bench/run.js",
@@ -140,23 +140,43 @@
     },
     {
       "path": "public/game.css",
-      "bytes": 24012,
-      "sha256": "a37c1e04332c38d574ad87e8494e8746ad438c18545fd82d5ac96e95bc32a6c9"
+      "bytes": 24074,
+      "sha256": "b8c6060f6fd5d225912b05ef5aa251360be1422bb50b5d170fc9b9e03418a79c"
     },
     {
       "path": "public/game.js",
-      "bytes": 43422,
-      "sha256": "f8ddb5d9507dd4a058e6e4eab1ff6a3e874820d19a40ba6ddf4695fbdd2be89f"
+      "bytes": 47914,
+      "sha256": "7098adb33c07f1757f23bf8b8ae30724536a03d962c11e5525b88d04f07496fc"
     },
     {
       "path": "public/index.html",
-      "bytes": 18268,
-      "sha256": "58beccd2cc8e031902b61a600bd73aca46eaca8410b90ff9cc76461636eaeb89"
+      "bytes": 21985,
+      "sha256": "dc3198b57c9ca01b453246e7091a183c6e074328791247324cb7d4d56cb0b00c"
     },
     {
       "path": "public/practice.js",
       "bytes": 2058,
       "sha256": "0ee3bc9d7867dfd8b6a1577c5a78da35e8802ed7e94613d1dc4256977bea7ba2"
+    },
+    {
+      "path": "public/report-core.js",
+      "bytes": 19013,
+      "sha256": "7cf44eb79b56de50d2cbf2ad4d6c5554b80a82497da8ecfaba9542e8080bfc65"
+    },
+    {
+      "path": "public/report-model.js",
+      "bytes": 17601,
+      "sha256": "8af39ae33ed6ffb9785fa1fc166c01b5e516cab5ba514633978094a33a6a96b7"
+    },
+    {
+      "path": "public/reports.css",
+      "bytes": 8556,
+      "sha256": "87f640f2baf028bce7da711af975a999f5e2f6c56654aeb22dc1af071310f57f"
+    },
+    {
+      "path": "public/reports.js",
+      "bytes": 33120,
+      "sha256": "2b17f3d6cca9054fe355fe951c60b3436b950fdd3f96ece56b3964b03b3cbeb8"
     },
     {
       "path": "public/vendor/discord-embedded-app-sdk.js",
@@ -215,8 +235,8 @@
     },
     {
       "path": "server/app.js",
-      "bytes": 17080,
-      "sha256": "f0b160b49f66074e99fe28b8d5c2f95eed9ffaa65057a4e8da21294a2fe9d093"
+      "bytes": 17614,
+      "sha256": "9f13d2d0b1007d217fffd02318724046912d5bb4ca985927c0214ef7220ecf03"
     },
     {
       "path": "server/auth.js",
@@ -242,6 +262,11 @@
       "path": "server/matches.js",
       "bytes": 16169,
       "sha256": "75ccbff866a6610b1eb304950a5b86b4a3bd262b7291afdea6c7e828b1a460c3"
+    },
+    {
+      "path": "server/reports.js",
+      "bytes": 12001,
+      "sha256": "67e3b20da63d09db24a7c7186956a0da4fc91f6fa18670bfe2d4ba907c03d1ed"
     },
     {
       "path": "server/sqlite.js",
@@ -270,13 +295,13 @@
     },
     {
       "path": "tests/browser_bridge.py",
-      "bytes": 7324,
-      "sha256": "8cf471faeb7375f1814a5bb88c3761348215144ba3bdaa8bccaa827abf75fa17"
+      "bytes": 7323,
+      "sha256": "a3f42fa4cdbd565f36dc738b300f3f73fa9d6f5a0c6d874bf94fc2237703b8fb"
     },
     {
       "path": "tests/browser_smoke.py",
-      "bytes": 1950,
-      "sha256": "49dfa7ea5e9e779c75cb0833bcc9d9691eb0e36519679c39f4c8b813505ff809"
+      "bytes": 2525,
+      "sha256": "7b31d8ee2bb8b31f3d3dcbc3b4b2fee8cebef3185f7ab93f92412ae6314dfd63"
     },
     {
       "path": "tests/http-fixture.js",
@@ -290,8 +315,8 @@
     },
     {
       "path": "tests/page-fixture.js",
-      "bytes": 8989,
-      "sha256": "b4d1e10203e2232efe8025edc8a6d0484fe0fd1a891ad0d068e409d3408ccd82"
+      "bytes": 9241,
+      "sha256": "50ed8336efb594e9f9d8cd7122510bdf4a29214278c0cb5d1ed35379c69a7f10"
     },
     {
       "path": "tests/perf-equivalence.test.js",
@@ -307,6 +332,16 @@
       "path": "tests/rename.test.js",
       "bytes": 11030,
       "sha256": "59df05bde857bf4f73799bdc14fc1ace0beb98f1090dbafdeb527ab41545ef57"
+    },
+    {
+      "path": "tests/reports-page.test.js",
+      "bytes": 12189,
+      "sha256": "d0aeb6baa5a30865ecb318a759990f49441570b7ed12777070154658f9fcad0d"
+    },
+    {
+      "path": "tests/reports.test.js",
+      "bytes": 21796,
+      "sha256": "6fa711dd21c1ece8f15f9986a27e437e2f9c6e1140871a0c133a746345a6d7be"
     },
     {
       "path": "tests/rules.test.js",

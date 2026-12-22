@@ -9,6 +9,7 @@ import {RULES_VERSION} from '../public/core/rules.js';
 import {POLICY_VERSION, PROFILES} from '../public/core/evaluate.js';
 import {DEFAULT_MODEL} from './jev.js';
 import {sha256, randomHex} from '../public/core/crypto.js';
+import {report, turnPage, turnReport, evidenceReport} from './reports.js';
 const HEADERS = {
   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://discord.com",
@@ -149,6 +150,11 @@ async function route(request, env) {
     return json({context: await consumeContext(body.launchToken, session, store, env)});
   }
   if (path === '/api/leaderboards' && method === 'GET') return json(await leaderboard(url, session, store, env));
+  const view = /^\/api\/reports\/(overview|players|matches)$/.exec(path);
+  if (view && method === 'GET') return json(await report(view[1], url, session, store));
+  const log = /^\/api\/reports\/matches\/([a-f0-9]{32})\/turns(?:\/(\d{1,7})(\/evidence)?)?$/.exec(path);
+  if (log && method === 'GET') return json(!log[2] ? await turnPage(log[1], url, session, store) :
+    await (log[3] ? evidenceReport : turnReport)(log[1], Number(log[2]), session, store));
   if (path === '/api/matches' && method === 'POST') {
     const ip = request.headers.get('CF-Connecting-IP') || env.LOCAL_CLIENT_IP || 'local';
     await store.limit('ip-starts:' + await sha256(env.APP_SIGNING_KEY + ip), 60, 3600);

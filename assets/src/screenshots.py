@@ -65,6 +65,7 @@ def capture(browser, origin, name, width, height):
             )
 
         if name == "analytics":
+            page.locator("#view-tab-reports").click()
             page.locator("[data-tab=analytics]").click()
             page.locator("#refresh-analytics").click()
             page.wait_for_function(

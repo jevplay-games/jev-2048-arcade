@@ -103,7 +103,11 @@ Local practice is **not Jev**. Its UI and records say so. Difficulty controls it
 
 ## Analytics and replay
 
-Open **Analytics** for score/space/latency curves, per-player statistics and heatmaps. Open **Decision lab** for current legal candidates and structured model outputs. **Replay & audit** supports round-by-round inspection, verification, importing a bundle, and exports.
+The page has two views. **Play** holds the duel. **Reports** hides the boards and leaves the duel exactly where it was:
+
+- **Record, Players and Matches** cover your own record, the world, and the Discord server or channel you launched from, with filters, trends and sample sizes.
+- **Jev log** lists every opponent turn: the position, legal moves, Jev's questions, scores and probabilities, what was played, timing and errors. On a decision Jev made, you can name a better move and save sanitized JSON evidence, labeled Jagged, to share with TypeSafe yourself. Nothing is sent.
+- **Match analytics** has score, space and latency curves, per-player statistics and heatmaps. **Latest decision** has the current legal candidates and structured model outputs. **Replay and audit** supports round-by-round inspection, verification, importing a bundle, and exports.
 
 ```sh
 # Check an exported audit without contacting Jev or Discord.
@@ -118,7 +122,7 @@ python scripts/to_parquet.py output-directory
 
 The JSON bundle includes a revealed seed only after the match becomes inactive. An active export can verify recorded transitions and hash consistency, but cannot independently reconstruct the still-hidden spawn stream. The JSONL journal is an event stream, not a substitute for the complete bundle metadata/terminal seed.
 
-See [the analytics dictionary](docs/ANALYTICS.md), [architecture](docs/ARCHITECTURE.md), and [security boundaries](docs/SECURITY.md). Model confidence is not a win probability; heuristic “regret” is a proxy, not an optimal-play guarantee; missing token usage remains unknown. Optional browser timing is off by default and is always labeled untrusted.
+See [Reports](docs/REPORTS.md), [the analytics dictionary](docs/ANALYTICS.md), [architecture](docs/ARCHITECTURE.md), and [security boundaries](docs/SECURITY.md). Model confidence is not a win probability; heuristic “regret” is a proxy, not an optimal-play guarantee; missing token usage remains unknown. Optional browser timing is off by default and is always labeled untrusted.
 
 ## Discord and deployment
 
@@ -165,7 +169,7 @@ scripts/             Offline verification/export, optional Parquet, secrets, mai
 bench/               Paired-seed experiment runner with durable per-run evidence
 tests/               Rules, API, model contracts, security, analytics, rename compatibility, optional browser tests
 examples/            Clearly classified baseline measurements and mocked provider example
-docs/                Architecture, analytics dictionary, deployment, security, validation
+docs/                Reports, architecture, analytics dictionary, deployment, security, validation
 SOURCE_MANIFEST.json Source-input hashes; generated build identity is embedded in matches
 ```
 

@@ -2,14 +2,18 @@ import {ACTION_NAMES, getLegalActions, simulateMove, tileValue, createDuel} from
 import {analyze, csv} from './core/analytics.js';
 import {verifyBundle, verifyChain} from './core/audit.js';
 import {startPractice, playPractice} from './practice.js';
+import {PROFILES} from './core/evaluate.js';
+import * as reportModel from './report-model.js';
+import {REPORT_TABS, createReports, createViews, h, tabKeys, selectTab} from './reports.js';
 const $ = id => document.getElementById(id);
 const fmt = value => Number.isFinite(value) ? new Intl.NumberFormat(undefined, {maximumFractionDigits: 0}).format(value) : '—';
 const dec = (value, places = 2) => Number.isFinite(value) ? value.toFixed(places) : '—';
 const percent = value => Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : '—';
 const store = {get(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ } }};
-let me = null, match = null, events = [], busy = false, currentTab = 'decision', analytics = null,
-  imported = null, lastServerMatchId = null, replayRound = null, eventSync = null, lastSettled = performance.now(),
+let me = null, match = null, events = [], busy = false, currentTab = 'record', analytics = null,
+  // Reports normally follow the match in Play. Opening another match or a file sets this instead, and never touches the live one.
+  inspected = null, replayRound = null, eventSync = null, views = null, reports = null, ready = false, lastSettled = performance.now(),
   telemetryEnabled = store.get('telemetry', 'false') === 'true', telemetryQueue = [], telemetryTimer = null,
   leaderScope = 'world', leaderOffset = 0, nextLeaderOffset = null, autoOpponent = false;
 let bearer = null; // set only inside a Discord Activity, where cookies are not sent
@@ -24,17 +28,21 @@ async function api(path, {method = 'GET', body, timeoutMs = 60000} = {}) {
   return data;
 }
 function status(text) { $('game-status').textContent = text; }
-function showError(error) { $('error-banner').textContent = typeof error === 'string' ? error : error.message; $('error-banner').hidden = false; }
-function clearError() { $('error-banner').hidden = true; }
+function showError(error, id = 'error-banner') { $(id).textContent = typeof error === 'string' ? error : error.message; $(id).hidden = false; }
+function clearError(id = 'error-banner') { $(id).hidden = true; }
+const reportError = error => showError(error, 'reports-error');
+/** The match Reports is showing: the one in Play unless another was opened. */
+const subject = () => inspected ?? {match, events};
+const watching = tab => views?.view === 'reports' && currentTab === tab && !inspected;
 function telemetry(type, data = {}) {
-  if (!telemetryEnabled || !match || match.offline || imported) return;
+  if (!telemetryEnabled || !match || match.offline) return;
   telemetryQueue.push({id: crypto.randomUUID(), type, data});
   if (telemetryQueue.length > 100) telemetryQueue.shift();
   if (!telemetryTimer) telemetryTimer = setTimeout(flushTelemetry, 1500);
 }
 async function flushTelemetry() {
   telemetryTimer = null;
-  if (!telemetryEnabled || !match || match.offline || imported) { telemetryQueue = []; return; }
+  if (!telemetryEnabled || !match || match.offline) { telemetryQueue = []; return; }
   const batch = telemetryQueue.splice(0, 20);
   if (!batch.length) return;
   try { await api(`/api/matches/${match.id}/telemetry`, {method: 'POST', body: {events: batch}}); }
@@ -53,9 +61,7 @@ function createBoard(id) {
   }
   $(id).replaceChildren(fragment);
 }
-function renderBoard(actor, board, details = null, preview = false) {
-  const el = $(actor + '-board'); el.classList.toggle('preview', preview);
-  const cells = board?.cells || Array(16).fill(0);
+function paintBoard(el, cells, details = null) {
   el.querySelectorAll('.tile').forEach((tile, index) => {
     const exponent = cells[index], value = tileValue(exponent);
     tile.textContent = value ? fmt(value) : ''; tile.dataset.e = exponent;
@@ -63,6 +69,10 @@ function renderBoard(actor, board, details = null, preview = false) {
       (details?.spawn?.cell === index ? ' spawn' : '') + (details?.merges?.some(m => m.to === index) ? ' merged' : '');
     tile.setAttribute('aria-label', `Row ${Math.floor(index / 4) + 1}, column ${index % 4 + 1}: ${value || 'empty'}`);
   });
+}
+function renderBoard(actor, board, details = null, preview = false) {
+  const el = $(actor + '-board'), cells = board?.cells || Array(16).fill(0); el.classList.toggle('preview', preview);
+  paintBoard(el, cells, details);
   $(actor + '-score').textContent = fmt(board?.score || 0);
   if (actor === 'human') $('human-card-score').textContent = fmt(board?.score || 0);
   $(actor + '-max').textContent = fmt(Math.max(...cells.map(tileValue)));
@@ -71,8 +81,8 @@ function renderBoard(actor, board, details = null, preview = false) {
   $(actor + '-gain').textContent = details?.scoreDelta ? `+${fmt(details.scoreDelta)} THIS ROUND` :
     actor === 'human' ? 'YOUR NEXT MOVE COUNTS' : 'AWAITING YOUR MOVE';
 }
-function latestRound() { return events.findLast(e => e.type === 'round_committed'); }
-function active() { return match && match.status === 'active' && !imported && replayRound === null; }
+const latestRound = (list = events) => list.findLast(e => e.type === 'round_committed');
+function active() { return match && match.status === 'active'; }
 function renderMatch(details = null) {
   const state = match?.state;
   renderBoard('human', state?.human, details?.human); renderBoard('jev', state?.jev, details?.jev);
@@ -87,22 +97,21 @@ function renderMatch(details = null) {
   $('human-caption').textContent = !state || (match.status === 'active' && state.human.status === 'playing') ? 'Make your move.' :
     match.status === 'active' ? 'Your board is finished.' : 'Match over.';
   $('round-label').textContent = `ROUND ${fmt(state?.round || 0)} / ${fmt(state?.moveLimit || 2048)}`;
-  $('eligibility').textContent = imported ? 'IMPORTED EVIDENCE' : match?.verified ? (match.ranked ? 'VERIFIED · RANKED' : 'VERIFIED · UNRANKED') :
+  $('eligibility').textContent = match?.verified ? (match.ranked ? 'VERIFIED · RANKED' : 'VERIFIED · UNRANKED') :
     match?.ranked ? 'RANKED · DISCORD' : match ? (local ? 'LOCAL PRACTICE · UNRANKED' : 'Jev · PRACTICE · UNRANKED') : 'READY TO PLAY';
   $('eligibility').classList.toggle('verified', Boolean(match?.verified));
   document.querySelectorAll('.direction').forEach(button => {
     button.disabled = busy || !active() || state?.human.status !== 'playing' || Boolean(match?.pending);
   });
   $('new-game').disabled = busy;
-  $('retry').hidden = !match?.pending || busy || Boolean(imported) || match.status !== 'active';
-  $('fallback').hidden = !match || match.mode !== 'jev' || match.status !== 'active' || Boolean(imported);
+  $('retry').hidden = !match?.pending || busy || match.status !== 'active';
+  $('fallback').hidden = !match || match.mode !== 'jev' || match.status !== 'active';
   $('fallback').disabled = busy;
-  $('advance-jev').hidden = !match || match.status !== 'active' || state?.human.status === 'playing' || Boolean(imported);
+  $('advance-jev').hidden = !match || match.status !== 'active' || state?.human.status === 'playing';
   $('advance-jev').disabled = busy;
-  if (state && !busy && replayRound === null) {
+  if (state && !busy) {
     const record = match.offline ? 'Browser practice is not recorded.' : match.verified ? 'Replay verified.' : 'Verification pending.';
-    if (imported) status('Inspecting an imported audit bundle. Gameplay is disabled.');
-    else if (match.status === 'complete') status(state.winner === 'draw' ? `Draw · ${fmt(state.human.score)} each. ${record}` :
+    if (match.status === 'complete') status(state.winner === 'draw' ? `Draw · ${fmt(state.human.score)} each. ${record}` :
       `${state.winner === 'human' ? 'You win' : local ? 'The local opponent wins' : 'Jev wins'} · ${fmt(state.human.score)} to ${fmt(state.jev.score)}. ${record}`);
     else if (match.status === 'resigned') status('Match resigned. The recorded moves remain available for inspection.');
     else if (match.status === 'expired') status('Match expired. Start a new duel to continue playing.');
@@ -112,26 +121,23 @@ function renderMatch(details = null) {
     else if (!local && !match.ranked && me?.user) status('Your move. This duel is unranked. New duel starts a ranked one.');
     else status(local ? 'Local heuristic practice. Play your board to advance both boards.' : 'Your move. Jev evaluates its own board after your direction is locked.');
   }
-  if (state && !busy && replayRound === null) {
-    const done = match.status === 'complete' && !imported;
+  if (state && !busy) {
+    const done = match.status === 'complete';
     $('game-status').className = done ? `jv-plaque is-${state.winner === 'draw' ? 'draw' : state.winner === 'human' ? 'win' : 'loss'}` : '';
   }
   const manifest = match?.manifest;
   $('footer-model').textContent = manifest ? `${manifest.model || 'LOCAL HEURISTIC'} · ${manifest.policyVersion} · ${manifest.rulesVersion}` : 'Native HTML · deterministic rules · no tracking SDK';
-  if (match) {
-    $('replay-slider').max = String(state.round); $('replay-slider').value = String(replayRound ?? state.round);
-    $('replay-round').textContent = String(replayRound ?? state.round);
-  }
-  renderProvenance();
+  if (watching('replay')) renderReplay();
+  renderSubject(); renderProvenance();
 }
 function cell(text) { const td = document.createElement('td'); td.textContent = text; return td; }
 function renderDecision() {
-  const decision = latestRound()?.data.decision;
+  const decision = latestRound(subject().events)?.data.decision;
   $('metric-source').textContent = decision ? ({jev: 'Jev model', heuristic: 'Local heuristic', forced: 'Forced legal move', finished: 'Board finished'}[decision.source] || decision.source) : 'Not started';
   $('metric-candidates').textContent = decision?.candidates?.length ?? '—';
   $('metric-confidence').textContent = percent(decision?.confidence);
   $('metric-latency').textContent = Number.isFinite(decision?.latencyMs) ? `${dec(decision.latencyMs, 0)} ms` : '—';
-  if (!decision?.candidates?.length) return;
+  if (!decision?.candidates?.length) { $('candidate-table').replaceChildren(emptyRow(7, 'Play a move to inspect the decision.')); $('decision-json').textContent = 'No decisions yet.'; return; }
   const fragment = document.createDocumentFragment();
   for (const c of decision.candidates) {
     const row = document.createElement('tr');
@@ -146,7 +152,7 @@ function renderDecision() {
   $('candidate-table').replaceChildren(fragment); $('decision-json').textContent = JSON.stringify(decision, null, 2);
 }
 function renderProvenance() {
-  if (!match) return;
+  const {match, events} = subject(); if (!match) return;
   const values = {'Match ID': match.id, 'Rules': match.manifest.rulesVersion, 'Randomness': match.manifest.rngVersion,
     'Model': match.manifest.model || 'None · local heuristic', 'Policy': match.manifest.policyVersion,
     'Build': match.manifest.build?.sourceSHA256 || 'Unrecorded', 'Seed commitment': match.commitment,
@@ -167,7 +173,7 @@ function definitionList(id, values) {
   $(id).replaceChildren(...rows);
 }
 async function syncEvents() {
-  if (!match || imported) return;
+  if (!match) return;
   if (match.offline) { renderDecision(); renderProvenance(); return; }
   if (eventSync) return eventSync;
   const id = match.id;
@@ -175,7 +181,7 @@ async function syncEvents() {
     let after = events.at(-1)?.seq || 0;
     do {
       const response = await api(`/api/matches/${id}/events?after=${after}`);
-      if (match?.id !== id || imported) return;
+      if (match?.id !== id) return;
       const known = new Set(events.map(e => e.seq));
       events.push(...response.events.filter(e => !known.has(e.seq))); events.sort((a, b) => a.seq - b.seq);
       after = response.nextAfter;
@@ -195,23 +201,23 @@ async function loadMatch(id) {
   clearError(); busy = true;
   try {
     const response = await api(`/api/matches/${id}`);
-    match = response.match; lastServerMatchId = id; imported = null; events = []; analytics = null; replayRound = null;
+    match = response.match; events = []; analytics = null; replayRound = null; reports?.forget();
     $('difficulty').value = match.manifest.difficulty; $('opponent').value = match.mode;
     await syncEvents(); store.set('lastMatch', id); busy = false; renderMatch();
-    if (currentTab === 'analytics') await refreshAnalytics();
+    if (ready && views.view === 'reports' && !inspected) await showTab(currentTab);
   } finally { busy = false; renderMatch(); }
 }
 // auto: the page opened this duel, nobody asked for it, so it is unranked. A signed-in player's own New duel against Jev is ranked.
 async function startMatch({auto = false} = {}) {
   clearError(); busy = true; renderMatch();
   try {
-    if (match?.status === 'active' && !imported) await api(`/api/matches/${match.id}/control`, {method: 'POST', body: {action: 'resign'}});
+    if (match?.status === 'active') await api(`/api/matches/${match.id}/control`, {method: 'POST', body: {action: 'resign'}});
     const mode = $('opponent').value, difficulty = $('difficulty').value;
     const response = await api('/api/matches', {method: 'POST', body: {mode, difficulty, ranked: Boolean(!auto && me.user && mode === 'jev')}});
-    match = response.match; lastServerMatchId = match.id; imported = null; events = response.events; analytics = null; replayRound = null;
+    match = response.match; events = response.events; analytics = null; replayRound = null; reports?.forget();
     store.set('difficulty', difficulty); store.set('lastMatch', match.id); lastSettled = performance.now();
-    $('candidate-table').replaceChildren(emptyRow(7, 'Play a move to inspect the decision.')); $('decision-json').textContent = 'No decisions yet.';
     renderDecision();
+    if (ready && views.view === 'reports' && !inspected) await showTab(currentTab);
   } catch (error) {
     if (error.code === 'active_match' && error.details?.matchId) await loadMatch(error.details.matchId); else showError(error);
   } finally { busy = false; renderMatch(); $('play-region').focus({preventScroll: true}); }
@@ -241,8 +247,9 @@ async function move(action, retry = false) {
     try { match = (await api(`/api/matches/${match.id}`)).match; await syncEvents(); } catch { /* Keep the reserved local input for an idempotent retry. */ match.pending = body; }
     autoOpponent = false;
   } finally {
-    clearInterval(polling); busy = false; replayRound = null; renderMatch(latestRound()?.data.details);
-    if (currentTab === 'analytics') await refreshAnalytics().catch(showError);
+    clearInterval(polling); busy = false; renderMatch(latestRound()?.data.details);
+    if (watching('analytics')) await refreshAnalytics().catch(reportError);
+    if (watching('log')) await reports.show('log');
   }
   if (autoOpponent && match.status === 'active' && match.state.human.status !== 'playing' && !match.pending)
     setTimeout(() => move(null), 150);
@@ -297,13 +304,14 @@ function chart(id, series, lines, label) {
   container.append(svg);
 }
 async function getBundle() {
-  if (imported) return imported;
+  const {match, bundle} = subject();
+  if (bundle) return bundle;
   if (!match) throw new Error('Start a match first.');
   if (match.offline) throw new Error('Browser practice is not recorded, so it has no analytics, audit or export. Choose New duel to try the game service again.');
   await flushTelemetry(); return api(`/api/matches/${match.id}/bundle`);
 }
 async function refreshAnalytics() {
-  if (!match) return;
+  if (!subject().match) return;
   $('refresh-analytics').disabled = true;
   try {
     const bundle = await getBundle(); analytics = analyze(bundle);
@@ -355,18 +363,43 @@ function renderHeatmaps() {
     }));
   }
 }
-function inspectRound(value) {
-  if (!match) return;
-  const initial = events[0]?.data.initialCells;
-  const state = value === 0 ? createDuel(initial, {matchId: match.id, moveLimit: match.state.moveLimit}) :
-    events.find(e => e.type === 'round_committed' && e.data.state.round === value)?.data.state;
-  if (!state) return;
-  replayRound = value; renderMatch(); renderBoard('human', state.human); renderBoard('jev', state.jev);
-  $('replay-round').textContent = String(value); $('round-label').textContent = `REPLAY · ROUND ${value}`;
-  status(`Inspecting recorded round ${value}. Return to the live board before making a move.`);
+/** Draws a recorded round on Reports' own pair of boards. The boards in Play are never touched. */
+function renderReplay() {
+  const {match, events} = subject(), slider = $('replay-slider'); if (!match) return;
+  const last = match.state.round, round = Math.min(replayRound ?? last, last); slider.max = String(last); slider.value = String(round); $('replay-round').textContent = String(round);
+  const event = events.find(e => e.type === 'round_committed' && e.data.state.round === round), initial = events[0]?.data.initialCells;
+  const state = event?.data.state ?? (round === 0 && initial ? createDuel(initial, {matchId: match.id, moveLimit: match.state.moveLimit}) : null);
+  for (const actor of ['human', 'jev']) {
+    paintBoard($(`replay-${actor}-board`), state?.[actor].cells ?? Array(16).fill(0), event?.data.details?.[actor]);
+    $(`replay-${actor}-note`).textContent = `${actor === 'human' ? 'You' : match.mode === 'local' ? 'Local heuristic' : 'Jev'}: ${state ? `${fmt(state[actor].score)} points` : 'not recorded'}`;
+  }
+  const played = event?.data.actions, name = action => ACTION_NAMES[action]?.toLowerCase() ?? 'no move';
+  $('replay-status').textContent = !state ? 'This round is not recorded.' : round === 0 ? 'The starting boards.' : `Round ${round}: you played ${name(played.human)}, the opponent played ${name(played.jev)}.`;
+}
+function renderSubject() {
+  const {match, imported} = subject(), box = $('report-subject'); box.hidden = !match || !['log', 'decision', 'analytics', 'replay'].includes(currentTab); if (!match) return;
+  const who = imported ? 'Imported file' : inspected ? `Match from ${new Date(match.manifest.createdAt).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'})}` : 'The match in Play';
+  $('subject-text').textContent = `${who}: ${match.mode === 'local' ? 'local heuristic' : match.manifest.model ?? 'Jev'}, ${match.manifest.difficulty} difficulty, round ${fmt(match.state.round)}, ${fmt(match.state.human.score)} to ${fmt(match.state.jev.score)}, ${match.status}.`;
+  $('subject-live').hidden = !inspected;
+}
+/** Opens one of the player's own matches in Reports, beside the match in Play and without changing it. */
+async function inspectMatch(id) {
+  clearError('reports-error');
+  if (id === match?.id) return followLive('log');
+  try {
+    const loaded = (await api(`/api/matches/${id}`)).match; inspected = {match: loaded, events: []}; analytics = null; replayRound = null; reports.forget(); views.go('reports', 'log');
+  } catch (error) { reportError(error); }
+}
+function followLive(tab = currentTab) { inspected = null; analytics = null; replayRound = null; reports.forget(); renderDecision(); renderProvenance(); views.go('reports', tab); }
+/** The full journal is only needed by the older panels, so it loads when one of them opens. */
+async function loadInspectedEvents() {
+  const target = inspected; if (!target || target.imported || target.events.length) return;
+  const list = []; let after = 0;
+  do { const page = await api(`/api/matches/${target.match.id}/events?after=${after}`); list.push(...page.events); after = page.nextAfter; } while (after !== null && inspected === target);
+  if (inspected === target) target.events = list;
 }
 async function exportData(kind) {
-  if (!match) return;
+  const {match, imported} = subject(); if (!match) return;
   telemetry('export_requested');
   try {
     if (!imported && !match.offline && ['jsonl','rounds','candidates','cells'].includes(kind)) {
@@ -383,7 +416,7 @@ async function exportData(kind) {
       if (kind === 'analytics') download(new Blob([JSON.stringify(a, null, 2)], {type: 'application/json'}), `${match.id}-analytics.json`);
       else download(new Blob([csv({rounds: a.roundRows, candidates: a.candidateRows, cells: a.cellRows}[kind])], {type: 'text/csv'}), `${match.id}-${kind}.csv`);
     }
-  } catch (error) { showError(error); }
+  } catch (error) { reportError(error); }
 }
 function download(blob, name) {
   const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
@@ -395,17 +428,17 @@ async function verifyEvidence() {
     $('audit-status').textContent = `Verified ${fmt(result.events)} events and ${fmt(result.rounds)} rounds. ` +
       (result.seedVerified ? 'Committed seed and every spawn verified. ' : 'The active seed is hidden; spawn provenance is not yet independently verified. ') +
       'No provider calls were made. This checks evidence consistency, not proof of unaided human play.';
-  } catch (error) { $('audit-status').textContent = `Verification failed: ${error.message}`; showError(error); }
+  } catch (error) { $('audit-status').textContent = `Verification failed: ${error.message}`; reportError(error); }
   finally { $('verify-audit').disabled = false; }
 }
 async function loadLeaderboard() {
   try {
-    const data = await api(`/api/leaderboards?scope=${leaderScope}&difficulty=${$('difficulty').value}&period=${$('leader-period').value}&offset=${leaderOffset}`);
+    const data = await api(`/api/leaderboards?scope=${leaderScope}&difficulty=${$('leader-difficulty').value}&period=${$('leader-period').value}&offset=${leaderOffset}`);
     nextLeaderOffset = data.nextOffset; $('leader-more').hidden = nextLeaderOffset === null;
     $('leader-table').replaceChildren(...(data.entries.length ? data.entries.map(entry => {
       const row = document.createElement('tr'); row.append(...[entry.rank, entry.display_name, fmt(entry.human_score), fmt(entry.jev_score), fmt(entry.max_tile), entry.outcome].map(cell)); return row;
     }) : [emptyRow(6, 'No verified scores in this cohort yet. Local practice never appears here.')]));
-    $('leader-context').textContent = `${leaderScope.toUpperCase()} · ${$('difficulty').value.toUpperCase()} · ${data.period === 'week' ? 'THIS WEEK (UTC)' : 'ALL TIME'} · Equal scores share a rank. Best verified score per player.`;
+    $('leader-context').textContent = `${leaderScope.toUpperCase()} · ${$('leader-difficulty').value.toUpperCase()} · ${data.period === 'week' ? 'THIS WEEK (UTC)' : 'ALL TIME'} · Equal scores share a rank. Best verified score per player.`;
   } catch (error) {
     // Say which scope failed instead of leaving the previous scope's heading in place.
     $('leader-table').replaceChildren(emptyRow(6, error.message)); $('leader-more').hidden = true;
@@ -419,36 +452,57 @@ async function refreshIdentity() {
   $('auth-button').title = me.capabilities.discord ? 'Discord identity for verified score tracking' : 'The host must configure Discord credentials first.';
   $('opponent').querySelector('[value=jev]').disabled = !me.capabilities.jev;
   if (!me.capabilities.jev) $('opponent').value = 'local';
-  renderHistory(); return me;
+  return me;
 }
-function renderHistory() {
-  $('history-list').replaceChildren(...(me?.matches?.length ? me.matches.map(m => {
-    const row = document.createElement('div'); row.className = 'history-row';
-    const label = document.createElement('div'); label.textContent = `${m.mode === 'jev' ? 'Jev' : 'Local practice'} · ${fmt(m.humanScore)} — ${fmt(m.jevScore)}`;
-    const small = document.createElement('small'); small.textContent = `${new Date(m.createdAt).toLocaleString()} · ${m.status} · ${m.ranked ? 'ranked' : 'unranked'}`; label.append(small);
-    const button = document.createElement('button'); button.className = 'button small'; button.textContent = m.status === 'active' ? 'Resume' : 'Inspect';
-    button.addEventListener('click', () => loadMatch(m.id).then(() => switchTab(m.status === 'active' ? 'decision' : 'replay')).catch(showError));
-    row.append(label, button); return row;
-  }) : [Object.assign(document.createElement('p'), {textContent: 'Your matches will appear here. Guest history is bound to this browser session.'})]));
-}
-async function switchTab(tab) {
-  currentTab = tab;
-  document.querySelectorAll('[data-tab]').forEach(button => { const active = button.dataset.tab === tab; button.classList.toggle('active', active); if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
-  for (const id of ['decision', 'analytics', 'replay', 'leaderboard', 'history']) $(id + '-panel').hidden = id !== tab;
+const TABS = ['record', 'players', 'matches', 'leaderboard', 'log', 'decision', 'analytics', 'replay'];
+async function showTab(tab) {
+  currentTab = tab; clearError('reports-error'); renderSubject();
+  selectTab([...document.querySelectorAll('[data-tab]')], $(`report-tab-${tab}`));
+  for (const id of TABS) $(id + '-panel').hidden = id !== tab;
   try {
+    if (REPORT_TABS.includes(tab)) { await reports.show(tab); return; }
+    reports.hideFilters();
+    if (tab === 'leaderboard') { leaderOffset = 0; await loadLeaderboard(); return; }
+    if (['decision', 'replay'].includes(tab)) await loadInspectedEvents();
+    if (currentTab !== tab) return;
     if (tab === 'analytics') { telemetry('analysis_opened'); await refreshAnalytics(); }
-    if (tab === 'leaderboard') { leaderOffset = 0; await loadLeaderboard(); }
-    if (tab === 'history') await refreshIdentity();
-  } catch (error) { showError(error); }
+    if (tab === 'decision') renderDecision();
+    if (tab === 'replay') { renderReplay(); renderProvenance(); }
+  } catch (error) { reportError(error); }
+}
+/** A position in the Jev log, drawn with the game's own tiles. */
+function positionBoard({cells, mark}) {
+  const text = [0, 4, 8, 12].map(at => cells.slice(at, at + 4).map(v => v || 'empty').join(', ')).join('. ');
+  return h('div', {class: 'rp-tiles', role: 'img', 'aria-label': `Board, row by row: ${text}.${Number.isInteger(mark) ? ` The new tile is in row ${Math.floor(mark / 4) + 1}, column ${mark % 4 + 1}.` : ''}`},
+    cells.map((v, i) => h('div', {class: `tile${v >= 4096 ? ' large' : ''}${i === mark ? ' is-new' : ''}`, 'data-e': v ? Math.log2(v) : 0, 'aria-hidden': 'true'}, v ? fmt(v) : '')));
+}
+function setUpReports() {
+  const live = () => match && {id: match.id, status: match.status}, names = {easy: 'Easy', normal: 'Normal', hard: 'Hard', jev: 'Jev'};
+  const current = () => { const {match, events, imported} = subject(); return match ? {id: match.id, kind: imported ? 'imported' : match.offline ? 'practice' : 'server', events, manifest: match.manifest, finalState: match.state} : {id: null}; };
+  reports = createReports({api, model: reportModel, slug: 'slide-score', difficulties: Object.keys(PROFILES).map(d => [d, names[d] ?? d]), subject: Object.assign(current, {live}), inspect: inspectMatch, renderPosition: positionBoard,
+    openReplay: round => { replayRound = round; views.go('reports', 'replay'); }, openPlay: () => views.go('play'), hasContext: () => Boolean(me?.context && me.context.expiresAt > Date.now()),
+    download: (text, name) => download(new Blob([text], {type: 'application/json'}), name)});
+  views = createViews({tabs: TABS, onShow(view, tab, {changed, focus}) {
+    // Until the session is known there is nothing to read; connect() shows the tab as soon as it is.
+    if (view === 'reports' && !ready) currentTab = tab;
+    else if (view === 'reports') { if (changed && tab !== 'replay') replayRound = null; void showTab(tab); if (focus) $('reports').focus(); }
+    else if (changed) $('play-region').focus({preventScroll: true});
+  }});
+  document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => { if (button.dataset.tab !== 'replay') replayRound = null; views.go('reports', button.dataset.tab); }));
+  tabKeys($('report-tabs'));
+  $('subject-change').addEventListener('click', () => views.go('reports', 'matches'));
+  $('subject-live').addEventListener('click', () => followLive());
 }
 function bind() {
-  createBoard('human-board'); createBoard('jev-board');
+  for (const id of ['human-board', 'jev-board', 'replay-human-board', 'replay-jev-board']) createBoard(id);
+  setUpReports();
   $('difficulty').value = store.get('difficulty', 'jev');
   if (!$('difficulty').value) $('difficulty').value = 'jev';
+  $('leader-difficulty').value = $('difficulty').value;
   $('telemetry-toggle').checked = telemetryEnabled;
   $('evidence-toggle').checked = store.get('evidence', 'true') === 'true';
   $('decision-content').hidden = !$('evidence-toggle').checked;
-  $('new-game').addEventListener('click', () => { if (!me || !match || match.offline) connect(); else if (match?.status === 'active' && !imported) $('confirm-dialog').showModal(); else startMatch(); });
+  $('new-game').addEventListener('click', () => { if (!me || !match || match.offline) connect(); else if (match?.status === 'active') $('confirm-dialog').showModal(); else startMatch(); });
   $('confirm-new').addEventListener('click', () => { $('confirm-dialog').close(); startMatch(); });
   $('cancel-new').addEventListener('click', () => $('confirm-dialog').close());
   $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());
@@ -457,7 +511,8 @@ function bind() {
   document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => { move(Number(button.dataset.action)); $('play-region').focus({preventScroll: true}); }));
   $('play-region').addEventListener('pointerdown', () => $('play-region').focus({preventScroll: true}));
   document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.target.closest('input,select,textarea,button,dialog') ||
+    // A browser may leave focus on the hidden board, so the view decides whether a key is a move.
+    if (views.view !== 'play' || event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.target.closest('input,select,textarea,button,dialog') ||
         !$('play-region').contains(document.activeElement)) return;
     const action = {ArrowUp: 0, w: 0, W: 0, ArrowRight: 1, d: 1, D: 1, ArrowDown: 2, s: 2, S: 2, ArrowLeft: 3, a: 3, A: 3}[event.key];
     if (action !== undefined) { event.preventDefault(); move(action); }
@@ -479,18 +534,12 @@ function bind() {
     } catch (error) { showError(error); }
   });
   $('advance-jev').addEventListener('click', () => { autoOpponent = true; move(null); });
-  document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => switchTab(button.dataset.tab)));
   $('evidence-toggle').addEventListener('change', () => { $('decision-content').hidden = !$('evidence-toggle').checked; store.set('evidence', String($('evidence-toggle').checked)); });
   $('telemetry-toggle').addEventListener('change', () => { telemetryEnabled = $('telemetry-toggle').checked; store.set('telemetry', String(telemetryEnabled)); if (!telemetryEnabled) telemetryQueue = []; });
-  $('refresh-analytics').addEventListener('click', () => refreshAnalytics().catch(showError));
+  $('refresh-analytics').addEventListener('click', () => refreshAnalytics().catch(reportError));
   $('export-summary').addEventListener('click', () => exportData('analytics'));
   $('heatmap-type').addEventListener('change', renderHeatmaps);
-  $('replay-slider').addEventListener('input', () => inspectRound(Number($('replay-slider').value)));
-  $('return-live').addEventListener('click', () => {
-    if (imported && lastServerMatchId) loadMatch(lastServerMatchId).catch(showError);
-    else if (imported) { imported = null; match = null; events = []; replayRound = null; renderMatch(); }
-    else { replayRound = null; renderMatch(); }
-  });
+  $('replay-slider').addEventListener('input', () => { replayRound = Number($('replay-slider').value); renderReplay(); });
   $('verify-audit').addEventListener('click', verifyEvidence);
   document.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', () => exportData(button.dataset.export)));
   $('import-bundle').addEventListener('change', async event => {
@@ -498,11 +547,10 @@ function bind() {
     try {
       if (file.size > 128 * 1024 * 1024) throw new Error('Import exceeds the 128 MB browser limit. Use the offline CLI verifier.');
       const bundle = JSON.parse(await file.text()); await verifyBundle(bundle);
-      imported = bundle; events = bundle.events; match = {id: bundle.manifest.matchId, manifest: bundle.manifest,
-        state: bundle.finalState, status: bundle.status || 'complete', mode: bundle.manifest.mode,
-        ranked: false, verified: false, commitment: bundle.commitment, eventCount: events.length};
-      analytics = null; replayRound = null; renderMatch(); renderDecision(); $('audit-status').textContent = 'Imported bundle passed consistency checks. This is an inspection, not an official score submission.';
-    } catch (error) { showError(error); }
+      inspected = {imported: true, bundle, events: bundle.events, match: {id: bundle.manifest.matchId, manifest: bundle.manifest, state: bundle.finalState, status: bundle.status || 'complete', mode: bundle.manifest.mode,
+        ranked: false, verified: false, commitment: bundle.commitment, eventCount: bundle.events.length}};
+      analytics = null; replayRound = null; reports.forget(); await showTab('replay'); $('audit-status').textContent = 'Imported file passed consistency checks. It is here to inspect and is not an official score. Your match in Play is unchanged.';
+    } catch (error) { reportError(error); } finally { event.target.value = ''; }
   });
   $('auth-button').addEventListener('click', async () => {
     if (me?.user) { await api('/api/logout', {method: 'POST', body: {}}); location.reload(); }
@@ -511,9 +559,8 @@ function bind() {
   document.querySelectorAll('[data-scope]').forEach(button => button.addEventListener('click', () => {
     leaderScope = button.dataset.scope; leaderOffset = 0; document.querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('active', b === button)); loadLeaderboard();
   }));
-  $('leader-period').addEventListener('change', () => { leaderOffset = 0; loadLeaderboard(); });
+  for (const id of ['leader-period', 'leader-difficulty']) $(id).addEventListener('change', () => { leaderOffset = 0; loadLeaderboard(); });
   $('leader-more').addEventListener('click', () => { leaderOffset = nextLeaderOffset || 0; loadLeaderboard(); });
-  $('history-refresh').addEventListener('click', () => refreshIdentity().catch(showError));
   document.addEventListener('visibilitychange', () => telemetry('page_visibility', {visible: !document.hidden}));
   let lastFrame = performance.now(), lastReported = 0;
   function frame(now) {
@@ -562,17 +609,21 @@ async function connect() {
     showError(error);
     // The service did not answer at all. Only a first visit gets a practice board: anyone else may have a saved duel.
     if (!me && !bearer && firstVisit()) {
-      ({match, events} = await startPractice($('difficulty').value)); imported = null; analytics = null; replayRound = null;
+      ({match, events} = await startPractice($('difficulty').value)); analytics = null; replayRound = null;
       showError('The game service is not responding. This is practice against a local heuristic in your browser, not Jev: unranked and not recorded.');
       $('play-region').focus({preventScroll: true});
     }
-  } finally { busy = false; renderMatch(); if (!match) status('Could not start your duel. Choose New duel to try again.'); }
+  } finally {
+    busy = false; ready = true; renderMatch(); if (!match) status('Could not start your duel. Choose New duel to try again.');
+    if (views.view === 'reports') void showTab(currentTab);
+  }
 }
 async function boot() {
   bind();
   // Launch proof survives the OAuth round trip only in sessionStorage, not a referrer or server URL.
   const launch = new URLSearchParams(location.hash.slice(1)).get('launch');
   if (launch) { sessionStorage.setItem('jevLaunch', launch); history.replaceState(null, '', location.pathname); }
+  views.start();
   await connect();
 }
 boot();

@@ -83,7 +83,7 @@ function parse(html) {
   return root;
 }
 /** Opens a page. serve(request) answers same-origin requests; the cookie jar and localStorage belong to one browser and may be reused. */
-export async function openPage({serve, origin, script, search = '', jar = {cookie: ''}, storage = new Map()}) {
+export async function openPage({serve, origin, script, search = '', hash = '', jar = {cookie: ''}, storage = new Map()}) {
   const root = parse(await readFile(new URL('index.html', PUBLIC), 'utf8')), requests = [], frames = [];
   const document = Object.assign(new Element('#document'), {activeElement: root.querySelector('body'), hidden: false, body: root.querySelector('body')});
   document.append(...root.children.splice(0));
@@ -107,11 +107,12 @@ export async function openPage({serve, origin, script, search = '', jar = {cooki
       throw new Error(`Timed out waiting for ${label}. Status: ${document.getElementById('game-status').textContent}`);
     },
     sent: (method, pattern) => requests.filter(r => r.method === method && pattern.test(r.path))};
-  const opened = page;
+  const opened = page; opened.urls = []; opened.windowListeners = {};
   const define = (name, value) => Object.defineProperty(globalThis, name, {value, configurable: true, writable: true});
   define('document', document); define('Node', Node_);
-  define('location', {search, hash: '', pathname: '/', href: origin + '/' + search, reload() {}});
-  define('history', {replaceState() {}});
+  define('location', {search, hash, pathname: '/', href: origin + '/' + search, reload() {}});
+  define('history', {replaceState(_s, _t, url) { page.url = url; }, pushState(_s, _t, url) { opened.urls.push(url); }});
+  define('addEventListener', (type, handler) => { if (opened) (opened.windowListeners[type] ??= []).push(handler); });
   define('localStorage', storageOf(storage)); define('sessionStorage', storageOf(new Map()));
   define('requestAnimationFrame', frame => { frames.push(frame); return frames.length; });
   define('confirm', () => true);

@@ -13,7 +13,7 @@ html=(root/'public/index.html').read_text(encoding='utf-8')
 html=re.sub(r'<link[^>]+>', '',html)
 html=re.sub(r'<script[^>]+></script>', '',html)
 html=html.replace('</head>','<style>'+(root/'public/brand/brand.css').read_text(encoding='utf-8')+'</style></head>')
-html=html.replace('</head>','<style>'+(root/'public/game.css').read_text(encoding='utf-8')+'</style></head>')
+html=html.replace('</head>','<style>'+(root/'public/game.css').read_text(encoding='utf-8')+(root/'public/reports.css').read_text(encoding='utf-8')+'</style></head>')
 modules={p.relative_to(root/'public').as_posix():p.read_text(encoding='utf-8') for p in (root/'public').rglob('*.js')}
 results={'harness':'Offline asset injection with real loopback API bridge; no browser network navigation','errors':[]}
 with sync_playwright() as p:
@@ -54,6 +54,7 @@ with sync_playwright() as p:
         page.locator(f'[data-action="{action}"]').click()
         page.wait_for_function('(v)=>document.querySelector("#round-label").textContent!==v',arg=before)
     page.screenshot(path=str(root/'docs/screenshots/desktop.png'),full_page=True)
+    page.locator('#view-tab-reports').click()
     page.locator('[data-tab=analytics]').click()
     page.wait_for_function("document.querySelector('#analytics-kpis').children.length===4")
     page.screenshot(path=str(root/'docs/screenshots/analytics.png'),full_page=True)
@@ -62,13 +63,11 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#audit-status').textContent.startsWith('Verified')",timeout=20000)
     results['verification']=page.locator('#audit-status').inner_text()
     page.locator('#replay-slider').fill('5');page.locator('#replay-slider').dispatch_event('input')
-    assert 'REPLAY' in page.locator('#round-label').inner_text()
-    page.locator('#return-live').click()
-    assert 'REPLAY' not in page.locator('#round-label').inner_text()
+    assert page.locator('#replay-status').inner_text().startswith('Round 5:')
     page.locator('[data-tab=leaderboard]').click();page.wait_for_function("document.querySelector('#leader-table').textContent.includes('No verified')")
     page.locator('[data-scope=channel]').click();page.wait_for_function("document.querySelector('#leader-table').textContent.includes('participating')")
     # Exercise keyboard from the focusable game control area.
-    page.locator('[data-tab=decision]').click();page.locator('#play-region').focus()
+    page.locator('#view-tab-play').click();page.locator('#play-region').focus()
     action=page.evaluate('''async()=>{const {getLegalActions}=await import(window.testModuleUrls['core/rules.js']);return getLegalActions(Array.from(document.querySelectorAll('#human-board .tile')).map(x=>Number(x.dataset.e)))[0]}''')
     before=page.locator('#round-label').inner_text();page.keyboard.press(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][action])
     page.wait_for_function('(v)=>document.querySelector("#round-label").textContent!==v',arg=before)

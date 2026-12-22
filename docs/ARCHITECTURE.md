@@ -130,6 +130,8 @@ Current profile validation must remain available to replay old bundles. If chang
 | `GET /api/matches/:id/analytics` | Full derived JSON, or CSV via `format=csv&table=rounds|candidates|cells` |
 | `POST /api/matches/:id/telemetry` | Bounded, opt-in, untrusted timings |
 | `GET /api/leaderboards` | Scoped, versioned, paged best-score table |
+| `GET /api/reports/overview`, `/players`, `/matches` | Scoped reports over recorded results; see [REPORTS.md](REPORTS.md) |
+| `GET /api/reports/matches/:id/turns[/:key[/evidence]]` | Owner-only Jev log, one turn, or its sanitized evidence |
 | `GET /api/admin/analytics` | Bearer-protected aggregate operational counts |
 
 There is no arbitrary prompt proxy or browser-authoritative score submission endpoint. All match evidence endpoints enforce ownership. World display exposes only the intended public display name and result fields, not private community identifiers.
