@@ -10,7 +10,7 @@ import {ownedMatch} from './matches.js';
 import {sha256} from '../public/core/crypto.js';
 import {PROFILES} from '../public/core/evaluate.js';
 import {ReportError, REPORTS_VERSION, applyFilters, decisionSections, explore, overview, parseFilters, periodStart, players} from '../public/report-core.js';
-import {SPEC, buildEvidence, compactTurn, groupTurns, phaseOf, turnDetail} from '../public/report-model.js';
+import {SPEC, buildEvidence, compactTurn, compareBaseline, groupTurns, phaseOf, turnDetail} from '../public/report-model.js';
 const MATCH_CAP = 1000, DECISION_CAP = 1500, SAMPLE_MATCHES = 40, CHUNK = 360, MAX_CHUNK = 5760;
 
 async function ownRows(session, store, since) {
@@ -51,13 +51,16 @@ async function sampleDecisions(rows, store) {
     chosen.push(r.id); rounds += size;
   }
   if (!chosen.length) return {turns: [], matches: 0};
+  // Numbers are selected as numbers. Building JSON text in SQL (json_array) rounds them to 15 digits on older SQLite
+  // versions, which made a chosen move look worse than itself.
+  const picked = path => `CASE type WHEN 'round_committed' THEN (SELECT json_extract(c.value,'$.${path}') FROM json_each(event_json,'$.data.decision.candidates') c
+      WHERE json_extract(c.value,'$.action')=json_extract(event_json,'$.data.decision.action')) END`;
   const d = path => `CASE type WHEN 'round_committed' THEN json_extract(event_json,'$.data.${path}') END`;
   const events = await store.all(`SELECT match_id,type,CASE type WHEN 'jev_failed' THEN json_extract(event_json,'$.data.code') END AS code,CASE type WHEN 'jev_response' THEN json_extract(event_json,'$.data.httpStatus') END AS http,
     ${d('decision.source')} AS source,${d('decision.confidence')} AS confidence,${d('decision.latencyMs')} AS latency,${d('decision.providerMs')} AS provider,
     CASE type WHEN 'round_committed' THEN json_array_length(event_json,'$.data.decision.candidates') END AS options,CASE type WHEN 'round_committed' THEN json_array_length(event_json,'$.data.details.jev.merges') END AS merges,
     CASE type WHEN 'round_committed' THEN (SELECT MAX(json_extract(c.value,'$.baselineUtility')) FROM json_each(event_json,'$.data.decision.candidates') c) END AS best,
-    CASE type WHEN 'round_committed' THEN (SELECT json_array(json_extract(c.value,'$.baselineUtility'),json_extract(c.value,'$.features.emptyCount')) FROM json_each(event_json,'$.data.decision.candidates') c
-      WHERE json_extract(c.value,'$.action')=json_extract(event_json,'$.data.decision.action')) END AS picked
+    ${picked('baselineUtility')} AS value,${picked('features.emptyCount')} AS empty
     FROM events WHERE match_id IN (${chosen.map(() => '?').join(',')}) AND type IN ('jev_requested','jev_response','jev_failed','round_committed') ORDER BY match_id,seq LIMIT ?`, [...chosen, DECISION_CAP * 6]);
   const turns = []; let match = null, attempts = 0, errors = [], http = null;
   const close = turn => { turns.push({attempts, errors, ...turn}); attempts = 0; errors = []; http = null; };
@@ -66,9 +69,8 @@ async function sampleDecisions(rows, store) {
     if (e.type === 'jev_requested') { attempts++; http = null; } else if (e.type === 'jev_response') http = e.http;
     else if (e.type === 'jev_failed') errors.push(e.code === 'jev_unavailable' && http && http !== 200 ? `http_${http}` : e.code);
     else {
-      const [value, empty] = e.picked ? JSON.parse(e.picked) : [null, null], known = e.options > 1 && Number.isFinite(e.best) && Number.isFinite(value);
-      close({status: 'committed', source: e.source, confidence: e.confidence, latencyMs: e.latency, providerMs: e.provider, options: e.options, agree: known ? value >= e.best : null, gap: known ? Math.max(0, e.best - value) : null,
-        phase: phaseOf(Number.isFinite(empty) ? empty - (e.merges ?? 0) : null)});
+      close({status: 'committed', source: e.source, confidence: e.confidence, latencyMs: e.latency, providerMs: e.provider, options: e.options, ...(e.options > 1 ? compareBaseline(e.best, e.value) : {agree: null, gap: null}),
+        phase: phaseOf(Number.isFinite(e.empty) ? e.empty - (e.merges ?? 0) : null)});
     }
   }
   if (attempts) close({status: 'unresolved'});

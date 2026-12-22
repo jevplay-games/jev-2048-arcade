@@ -55,11 +55,15 @@ function attemptsOf(turn) {
 const top = (candidates, key) => candidates.filter(c => Number.isFinite(c[key])).sort((a, b) => b[key] - a[key] || a.action - b.action)[0] ?? null;
 /** The move Jev's own scores favored, before the game applied its dead-end penalty. */
 const proposalOf = d => d.source === 'jev' ? top(d.candidates ?? [], 'rubricUtility') : null;
+/** One rule for the log and the scoped totals: a move matches the baseline when nothing beats it by more than rounding noise. */
+export function compareBaseline(best, chosen) {
+  if (!Number.isFinite(best) || !Number.isFinite(chosen)) return {agree: null, gap: null};
+  const gap = Math.max(0, best - chosen); return gap <= 1e-9 ? {agree: true, gap: 0} : {agree: false, gap};
+}
 function qualityOf(decision) {
   const list = decision.candidates ?? [], best = top(list, 'baselineUtility'), chosen = list.find(c => c.action === decision.action);
   if (list.length < 2 || !best || !Number.isFinite(chosen?.baselineUtility)) return {agree: null, gap: null, best: null};
-  // Equal values count as a match.
-  return {agree: chosen.baselineUtility >= best.baselineUtility, gap: Math.max(0, best.baselineUtility - chosen.baselineUtility), best};
+  return {...compareBaseline(best.baselineUtility, chosen.baselineUtility), best};
 }
 export function compactTurn(turn) {
   const attempts = attemptsOf(turn), errors = attempts.map(a => a.errorCode).filter(Boolean), at = turn.commit?.occurredAt ?? turn.events.at(-1).occurredAt ?? null;

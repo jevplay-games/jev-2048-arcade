@@ -6,8 +6,8 @@ Build environment: Node.js 22.16.0; native SQLite; Python 3 with Playwright; loc
 
 | Check | Observed result |
 |---|---|
-| Node unit/integration/security/analytics suite | 93 tests passed; zero failures or skips (2026-12-22, Node 22.24.0) |
-| Reports API and evidence | 14 of those tests: scope and owner access, denominators, SQL sample against event-by-event log, failed and retried turns, planted-secret allowlist check, older journals, paging |
+| Node unit/integration/security/analytics suite | 95 tests passed; zero failures or skips (2026-12-22, Node 22.24.0) |
+| Reports API and evidence | 16 of those tests: scope and owner access, denominators, SQL sample against event-by-event log, failed and retried turns, planted-secret allowlist check, no ID of another player in any public response, exact ties, older journals, paging |
 | Reports page | 7 of those tests run the real page script in a small stand-in DOM: view switching, untouched duel, keyboard, Jev log, flag, review and save with no request sent. No layout or real browser |
 | Exhaustive short-line rule enumeration | 1,296 lines × 4 directions = 5,184 directional cases, plus explicit merge fixtures |
 | Rule properties | Mass preservation during movement, score arithmetic, no double merge, immutable inputs, valid spawning, terminal and move-cap behavior |

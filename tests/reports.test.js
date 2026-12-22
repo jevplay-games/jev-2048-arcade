@@ -52,6 +52,28 @@ test('decision figures use Jev’s own moves, and forced moves are counted but n
   const forced = decisionSections([{status: 'committed', source: 'forced', agree: false, gap: 9, confidence: null, attempts: 0, errors: []}], SPEC);
   assert.equal(forced[0].rows[0].n, 1); assert.equal(forced[1].rows.length, 0, 'a forced move is never held against Jev');
 });
+test('the scoped totals and the turn log agree on ties, near-ties and gaps that need every digit', async t => {
+  const f = await setup(t, {TEST_MOVE_LIMIT: '8'}), m = await play(f, {rounds: 8, mode: 'local'}), rows = (await f.DB.prepare("SELECT seq,event_json FROM events WHERE match_id=? AND type='round_committed' ORDER BY seq").bind(m.id).all()).results;
+  // Fixed candidates, so the result cannot depend on which boards the seed dealt. Each value has more than 15 digits.
+  const long = 2.9895833333333335, cases = [[long, long, true, 0], [long, long + Number.EPSILON * 2, true, 0], [long, long - 1, true, 0], [long, 3.2395833333333335, false, .25], [1 / 3 + 2.7, 1 / 3 + 2.7, true, 0], [.1 + .2, .1 + .2 + 1e-6, false, 1e-6], [-10, -10, true, 0], [long, null, true, 0]];
+  for (const [i, [played, other]] of cases.entries()) {
+    const e = JSON.parse(rows[i].event_json), c = (action, name, baselineUtility) => ({action, name, baselineUtility, features: {emptyCount: 10}, lookahead: {value: 0}, dimensions: {}, rubricUtility: .5, utility: .5, mergeGain: 0});
+    Object.assign(e.data.decision, {source: 'jev', action: 1, confidence: .9, candidates: [c(1, 'RIGHT', played), c(3, 'LEFT', other)]}); await f.DB.prepare('UPDATE events SET event_json=? WHERE match_id=? AND seq=?').bind(JSON.stringify(e), m.id, rows[i].seq).run();
+  }
+  const {turns} = await turnsOf(f, m.id), band = (await get(f, 'overview')).decisions.sections.find(s => s.id === 'by-confidence').rows.at(-1);
+  assert.deepEqual(turns.map(x => x.agree), cases.map(c => c[2])); for (const [i, x] of turns.entries()) assert.ok(Math.abs(x.gap - cases[i][3]) < 1e-9, `turn ${i + 1}`);
+  assert.deepEqual(band.agree, {k: 6, n: 8}); assert.ok(Math.abs(band.gap - (.25 + 1e-6) / 8) < 1e-12);
+});
+test('no public response holds another player’s ID, plain or encoded', async t => {
+  const f = await setup(t), ids = []; await signIn(f, A, 'Player A', {guildId: '711100411', channelId: '822200522'}); ids.push(A, (await play(f, {ranked: true})).id);
+  await signIn(f, B, 'Player B', {guildId: '711100411', channelId: '822200522'}); const own = (await play(f, {ranked: true})).id, sessions = (await f.DB.prepare('SELECT id FROM sessions').bind().all()).results.map(s => s.id), seen = [];
+  await f.DB.prepare("UPDATE results SET partition_key=replace(partition_key,'|4','|2048')").bind().run(); // the leaderboard lists full-length matches only
+  for (const scope of ['world', 'server', 'channel']) { for (const view of ['overview', 'players', 'matches']) seen.push(await get(f, `${view}?scope=${scope}`)); const board = await f.call(`/api/leaderboards?difficulty=easy&scope=${scope}&limit=1`); assert.equal(board.status, 200); assert.ok(board.body.entries.length); seen.push(board.body); }
+  const strings = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+  for (const text of seen.flatMap(strings)) for (const form of [text, Buffer.from(text, 'base64').toString('latin1'), Buffer.from(text, 'hex').toString('latin1')]) for (const id of [...ids, ...sessions, B, '711100411', '822200522']) assert.ok(!form.includes(id), `a response holds ${id}`);
+  const keys = v => v && typeof v === 'object' ? [...Object.keys(v), ...Object.values(v).flatMap(keys)] : []; assert.ok(!seen.flatMap(keys).some(k => /^(ref|player|user.*|cursor)$/i.test(k)), 'players are listed without any reference to filter by');
+  assert.deepEqual([...new Set(seen.flatMap(s => s.rows ?? []).map(r => r.id).filter(Boolean))], [own], 'only the caller’s own match can be opened');
+});
 test('the turn log and evidence are private to the match owner', async t => {
   const f = await setup(t), m = await play(f), {turns} = await turnsOf(f, m.id), other = await stranger(f), key = turns[0].key;
   for (const path of ['turns', `turns/${key}`, `turns/${key}/evidence`]) {

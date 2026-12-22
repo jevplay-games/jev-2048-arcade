@@ -3,587 +3,599 @@
 > node --test tests/*.test.js
 
 TAP version 13
-# (node:2781) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4381) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: activity config exposes only the public client id and needs Discord configured
 ok 1 - activity config exposes only the public client id and needs Discord configured
   ---
-  duration_ms: 130.990692
+  duration_ms: 135.944962
   type: 'test'
   ...
 # Subtest: an SDK code becomes a bearer session: exchanged without a redirect uri, token is not stored in clear
 ok 2 - an SDK code becomes a bearer session: exchanged without a redirect uri, token is not stored in clear
   ---
-  duration_ms: 18.234661
+  duration_ms: 14.1634
   type: 'test'
   ...
 # Subtest: the bearer session works for reads and for mutations from the activity origin
 ok 3 - the bearer session works for reads and for mutations from the activity origin
   ---
-  duration_ms: 12.017014
+  duration_ms: 24.812531
   type: 'test'
   ...
 # Subtest: the activity origin is accepted only together with a bearer session
 ok 4 - the activity origin is accepted only together with a bearer session
   ---
-  duration_ms: 12.255403
+  duration_ms: 28.777236
   type: 'test'
   ...
 # Subtest: session creation rejects foreign origins, missing codes, unknown fields and Discord failures
 ok 5 - session creation rejects foreign origins, missing codes, unknown fields and Discord failures
   ---
-  duration_ms: 22.665758
+  duration_ms: 18.458324
   type: 'test'
   ...
 # Subtest: only a page loaded with frame_id may be framed, and only by Discord
 ok 6 - only a page loaded with frame_id may be framed, and only by Discord
   ---
-  duration_ms: 5.891998
+  duration_ms: 3.216024
   type: 'test'
   ...
 # Subtest: the Worker applies the framing headers to the document only when frame_id is present
 ok 7 - the Worker applies the framing headers to the document only when frame_id is present
   ---
-  duration_ms: 1.305431
+  duration_ms: 0.959833
   type: 'test'
   ...
-# (node:2782) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4382) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: partial usage preserves known input without inventing missing output or timed-out usage
 ok 8 - partial usage preserves known input without inventing missing output or timed-out usage
   ---
-  duration_ms: 5.887404
+  duration_ms: 1.914114
   type: 'test'
   ...
 # Subtest: empty distributions remain unknown, and percentiles use linear interpolation
 ok 9 - empty distributions remain unknown, and percentiles use linear interpolation
   ---
-  duration_ms: 0.183754
+  duration_ms: 0.172933
   type: 'test'
   ...
 # Subtest: streamed verification matches an array and rejects a truncated trusted snapshot
 ok 10 - streamed verification matches an array and rejects a truncated trusted snapshot
   ---
-  duration_ms: 217.499456
+  duration_ms: 161.281644
   type: 'test'
   ...
-# (node:2789) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: local end-to-end match, idempotency, immutable log, analytics and tamper detection
 ok 11 - local end-to-end match, idempotency, immutable log, analytics and tamper detection
   ---
-  duration_ms: 159.860349
+  duration_ms: 262.887017
   type: 'test'
   ...
 # Subtest: CSRF, illegal moves, unknown fields, ranked guest and cross-session access rejected
 ok 12 - CSRF, illegal moves, unknown fields, ranked guest and cross-session access rejected
   ---
-  duration_ms: 31.115664
+  duration_ms: 39.41584
   type: 'test'
   ...
 # Subtest: native Jev fixture evidence replays without network
 ok 13 - native Jev fixture evidence replays without network
   ---
-  duration_ms: 108.809582
+  duration_ms: 110.443724
   type: 'test'
   ...
 # Subtest: provider failures keep the action locked until explicit practice downgrade
 ok 14 - provider failures keep the action locked until explicit practice downgrade
   ---
-  duration_ms: 35.156385
+  duration_ms: 28.580912
   type: 'test'
   ...
 # Subtest: typed Jev request limits knowledge and records native evidence
 ok 15 - typed Jev request limits knowledge and records native evidence
   ---
-  duration_ms: 120.293015
+  duration_ms: 70.567962
   type: 'test'
   ...
 # Subtest: malformed probability, missing answers and wrong model rejected
 ok 16 - malformed probability, missing answers and wrong model rejected
   ---
-  duration_ms: 3.979049
+  duration_ms: 2.933992
   type: 'test'
   ...
 # Subtest: no key never silently substitutes
 ok 17 - no key never silently substitutes
   ---
-  duration_ms: 6.365996
+  duration_ms: 5.873382
   type: 'test'
   ...
 # Subtest: transient failure retries once and records both attempts
 ok 18 - transient failure retries once and records both attempts
   ---
-  duration_ms: 606.01469
+  duration_ms: 605.528745
   type: 'test'
   ...
 # Subtest: permanent failure stays unavailable and cannot become a legal move
 ok 19 - permanent failure stays unavailable and cannot become a legal move
   ---
-  duration_ms: 4.836279
+  duration_ms: 4.971994
   type: 'test'
   ...
 # Subtest: simulateMove and getLegalActions match the reference, including errors
 ok 20 - simulateMove and getLegalActions match the reference, including errors
   ---
-  duration_ms: 396.926595
+  duration_ms: 354.303951
   type: 'test'
   ...
 # Subtest: canonical matches the reference serializer
 ok 21 - canonical matches the reference serializer
   ---
-  duration_ms: 59.166448
+  duration_ms: 51.287611
   type: 'test'
   ...
 # Subtest: lookahead matches the reference value and every statistic
 ok 22 - lookahead matches the reference value and every statistic
   ---
-  duration_ms: 1793.705244
+  duration_ms: 1956.791428
   type: 'test'
   ...
 # Subtest: generateCandidates matches the reference at every difficulty
 ok 23 - generateCandidates matches the reference at every difficulty
   ---
-  duration_ms: 2876.690416
+  duration_ms: 2858.49933
   type: 'test'
   ...
 # Subtest: hex matches the reference encoder
 ok 24 - hex matches the reference encoder
   ---
-  duration_ms: 3.148536
+  duration_ms: 2.591566
   type: 'test'
   ...
-# (node:2867) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4483) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: the Worker serves the new and the legacy hostname, and nothing else
 ok 25 - the Worker serves the new and the legacy hostname, and nothing else
   ---
-  duration_ms: 59.30675
+  duration_ms: 71.654898
   type: 'test'
   ...
 # Subtest: legacy origins: only bare origins are admitted (D9); hostile entries are skipped with a structured warning
 ok 26 - legacy origins: only bare origins are admitted (D9); hostile entries are skipped with a structured warning
   ---
-  duration_ms: 10.613383
+  duration_ms: 18.872828
   type: 'test'
   ...
 # Subtest: hostile legacy entries are refused on the request path and each is warned about once, not on every request
 ok 27 - hostile legacy entries are refused on the request path and each is warned about once, not on every request
   ---
-  duration_ms: 7.219388
+  duration_ms: 8.330213
   type: 'test'
   ...
 # Subtest: a write must come from the host it is sent to, on either hostname
 ok 28 - a write must come from the host it is sent to, on either hostname
   ---
-  duration_ms: 18.412008
+  duration_ms: 21.226187
   type: 'test'
   ...
 # Subtest: Discord OAuth stays on the host the player started on
 ok 29 - Discord OAuth stays on the host the player started on
   ---
-  duration_ms: 10.226521
+  duration_ms: 17.30324
   type: 'test'
   ...
 # Subtest: launch proofs with the original jev-2048 audience and the new jev-slide-score audience both verify
 ok 30 - launch proofs with the original jev-2048 audience and the new jev-slide-score audience both verify
   ---
-  duration_ms: 16.403489
+  duration_ms: 25.87026
   type: 'test'
   ...
 # Subtest: the /2048 command keeps working and /slide-score is accepted; launch links use the new host
 ok 31 - the /2048 command keeps working and /slide-score is accepted; launch links use the new host
   ---
-  duration_ms: 21.128195
+  duration_ms: 35.014202
   type: 'test'
   ...
 # Subtest: local practice analytics never call the opponent Jev
 ok 32 - local practice analytics never call the opponent Jev
   ---
-  duration_ms: 19.663026
+  duration_ms: 24.761787
   type: 'test'
   ...
 # Subtest: an audit bundle exported before the rename still passes scripts/verify.js
 ok 33 - an audit bundle exported before the rename still passes scripts/verify.js
   ---
-  duration_ms: 170.878784
+  duration_ms: 138.461829
   type: 'test'
   ...
-# (node:2908) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4522) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: Reports is its own view: the board is hidden, the duel is untouched, and Play is ready for the next key
 ok 34 - Reports is its own view: the board is hidden, the duel is untouched, and Play is ready for the next key
   ---
-  duration_ms: 696.760444
+  duration_ms: 798.847449
   type: 'test'
   ...
 # Subtest: the view tabs work with the arrow keys and Back, and a link to Reports still starts the game underneath
 ok 35 - the view tabs work with the arrow keys and Back, and a link to Reports still starts the game underneath
   ---
-  duration_ms: 188.904781
+  duration_ms: 178.350169
   type: 'test'
   ...
 # Subtest: a decision can be inspected, flagged, reviewed and saved, and nothing is sent
 ok 36 - a decision can be inspected, flagged, reviewed and saved, and nothing is sent
   ---
-  duration_ms: 481.019936
+  duration_ms: 420.638429
   type: 'test'
   ...
 # Subtest: local practice turns say who chose them and offer no report
 ok 37 - local practice turns say who chose them and offer no report
   ---
-  duration_ms: 391.674269
+  duration_ms: 224.293399
   type: 'test'
   ...
 # Subtest: opening an older match in Reports leaves the running duel on the board
 ok 38 - opening an older match in Reports leaves the running duel on the board
   ---
-  duration_ms: 677.363335
+  duration_ms: 409.007302
   type: 'test'
   ...
 # Subtest: server scope without a Discord launch explains itself, and a failed load can be retried
 ok 39 - server scope without a Discord launch explains itself, and a failed load can be retried
   ---
-  duration_ms: 269.946653
+  duration_ms: 192.84606
   type: 'test'
   ...
 # Subtest: finished matches draw a labeled chart and open a player breakdown without exposing IDs
 ok 40 - finished matches draw a labeled chart and open a player breakdown without exposing IDs
   ---
-  duration_ms: 602.929025
+  duration_ms: 471.269705
   type: 'test'
   ...
-# (node:2936) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4534) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: my record counts only the caller’s matches, with denominators, and an empty history is an honest zero
 ok 41 - my record counts only the caller’s matches, with denominators, and an empty history is an honest zero
   ---
-  duration_ms: 225.515889
+  duration_ms: 317.608581
   type: 'test'
   ...
 # Subtest: decision figures use Jev’s own moves, and forced moves are counted but never judged
 ok 42 - decision figures use Jev’s own moves, and forced moves are counted but never judged
   ---
-  duration_ms: 103.400329
+  duration_ms: 85.898235
+  type: 'test'
+  ...
+# Subtest: the scoped totals and the turn log agree on ties, near-ties and gaps that need every digit
+ok 43 - the scoped totals and the turn log agree on ties, near-ties and gaps that need every digit
+  ---
+  duration_ms: 136.553488
+  type: 'test'
+  ...
+# Subtest: no public response holds another player’s ID, plain or encoded
+ok 44 - no public response holds another player’s ID, plain or encoded
+  ---
+  duration_ms: 186.581889
   type: 'test'
   ...
 # Subtest: the turn log and evidence are private to the match owner
-ok 43 - the turn log and evidence are private to the match owner
+ok 45 - the turn log and evidence are private to the match owner
   ---
-  duration_ms: 122.47566
+  duration_ms: 78.160927
   type: 'test'
   ...
 # Subtest: community scopes hold verified ranked results only, name players and never identify their matches
-ok 44 - community scopes hold verified ranked results only, name players and never identify their matches
+ok 46 - community scopes hold verified ranked results only, name players and never identify their matches
   ---
-  duration_ms: 318.986021
+  duration_ms: 231.747068
   type: 'test'
   ...
 # Subtest: server and channel need a live launch context, and bad filters are refused
-ok 45 - server and channel need a live launch context, and bad filters are refused
+ok 47 - server and channel need a live launch context, and bad filters are refused
   ---
-  duration_ms: 30.084084
+  duration_ms: 19.2358
   type: 'test'
   ...
 # Subtest: a Jev turn shows the position, ordered moves, questions, probabilities, proposal and timing
-ok 46 - a Jev turn shows the position, ordered moves, questions, probabilities, proposal and timing
+ok 48 - a Jev turn shows the position, ordered moves, questions, probabilities, proposal and timing
   ---
-  duration_ms: 154.352751
+  duration_ms: 122.904944
   type: 'test'
   ...
 # Subtest: the dead-end penalty is reported as the game’s override, not as Jev’s choice
-ok 47 - the dead-end penalty is reported as the game’s override, not as Jev’s choice
+ok 49 - the dead-end penalty is reported as the game’s override, not as Jev’s choice
   ---
-  duration_ms: 0.392261
+  duration_ms: 0.486479
   type: 'test'
   ...
 # Subtest: failed answers show as errors on a turn without a move, then as retries once it resolves
-ok 48 - failed answers show as errors on a turn without a move, then as retries once it resolves
+ok 50 - failed answers show as errors on a turn without a move, then as retries once it resolves
   ---
-  duration_ms: 44.075263
+  duration_ms: 56.018361
   type: 'test'
   ...
 # Subtest: local, forced and finished turns are labeled and cannot be flagged
-ok 49 - local, forced and finished turns are labeled and cannot be flagged
+ok 51 - local, forced and finished turns are labeled and cannot be flagged
   ---
-  duration_ms: 56.008727
+  duration_ms: 70.411939
   type: 'test'
   ...
 # Subtest: evidence is an allowlist: planted secrets, Discord details, other boards and future tiles never leave
-ok 50 - evidence is an allowlist: planted secrets, Discord details, other boards and future tiles never leave
+ok 52 - evidence is an allowlist: planted secrets, Discord details, other boards and future tiles never leave
   ---
-  duration_ms: 131.465106
+  duration_ms: 126.158176
   type: 'test'
   ...
 # Subtest: a flag needs a different legal move and a reason, and scrubs what the player types
-ok 51 - a flag needs a different legal move and a reason, and scrubs what the player types
+ok 53 - a flag needs a different legal move and a reason, and scrubs what the player types
   ---
-  duration_ms: 78.498071
+  duration_ms: 130.476472
   type: 'test'
   ...
 # Subtest: older journals stay readable: missing fields are named, not guessed
-ok 52 - older journals stay readable: missing fields are named, not guessed
+ok 54 - older journals stay readable: missing fields are named, not guessed
   ---
-  duration_ms: 17.061507
+  duration_ms: 21.061144
   type: 'test'
   ...
 # Subtest: long logs page without gaps or repeats
-ok 53 - long logs page without gaps or repeats
+ok 55 - long logs page without gaps or repeats
   ---
-  duration_ms: 1024.08344
+  duration_ms: 1107.374193
   type: 'test'
   ...
 # Subtest: aggregation helpers keep denominators, order and gaps honest
-ok 54 - aggregation helpers keep denominators, order and gaps honest
+ok 56 - aggregation helpers keep denominators, order and gaps honest
   ---
-  duration_ms: 1.220441
+  duration_ms: 0.962201
   type: 'test'
   ...
 # Subtest: merge 2,2,2,2
-ok 55 - merge 2,2,2,2
+ok 57 - merge 2,2,2,2
   ---
-  duration_ms: 6.181924
+  duration_ms: 1.971649
   type: 'test'
   ...
 # Subtest: merge 2,2,4,0
-ok 56 - merge 2,2,4,0
+ok 58 - merge 2,2,4,0
   ---
-  duration_ms: 0.345429
+  duration_ms: 0.354951
   type: 'test'
   ...
 # Subtest: merge 4,4,4,0
-ok 57 - merge 4,4,4,0
+ok 59 - merge 4,4,4,0
   ---
-  duration_ms: 0.129388
+  duration_ms: 0.092132
   type: 'test'
   ...
 # Subtest: merge 2,0,2,2
-ok 58 - merge 2,0,2,2
+ok 60 - merge 2,0,2,2
   ---
-  duration_ms: 0.13257
+  duration_ms: 0.075474
   type: 'test'
   ...
 # Subtest: merge 2,2,4,4
-ok 59 - merge 2,2,4,4
+ok 61 - merge 2,2,4,4
   ---
-  duration_ms: 0.209678
+  duration_ms: 0.191766
   type: 'test'
   ...
 # Subtest: merge 0,0,0,0
-ok 60 - merge 0,0,0,0
+ok 62 - merge 0,0,0,0
   ---
-  duration_ms: 0.111837
+  duration_ms: 0.081018
   type: 'test'
   ...
 # Subtest: exhaust all 1,296 exponent lines in all directions, against an independent queue reference
-ok 61 - exhaust all 1,296 exponent lines in all directions, against an independent queue reference
+ok 63 - exhaust all 1,296 exponent lines in all directions, against an independent queue reference
   ---
-  duration_ms: 57.336771
+  duration_ms: 47.292658
   type: 'test'
   ...
 # Subtest: blocked and full-but-mergeable states differ
-ok 62 - blocked and full-but-mergeable states differ
+ok 64 - blocked and full-but-mergeable states differ
   ---
-  duration_ms: 2.571994
+  duration_ms: 1.176897
   type: 'test'
   ...
 # Subtest: invalid directions and malformed spawns are rejected
-ok 63 - invalid directions and malformed spawns are rejected
+ok 65 - invalid directions and malformed spawns are rejected
   ---
-  duration_ms: 0.748125
+  duration_ms: 0.527713
   type: 'test'
   ...
 # Subtest: both start identically; caps finish both; invalid direction consumes nothing
-ok 64 - both start identically; caps finish both; invalid direction consumes nothing
+ok 66 - both start identically; caps finish both; invalid direction consumes nothing
   ---
-  duration_ms: 25.454728
+  duration_ms: 39.105714
   type: 'test'
   ...
 # Subtest: finished human board freezes while Jev continues
-ok 65 - finished human board freezes while Jev continues
+ok 67 - finished human board freezes while Jev continues
   ---
-  duration_ms: 2.13658
+  duration_ms: 7.371636
   type: 'test'
   ...
 # Subtest: spawn vectors deterministic, uniform support, shared values and valid divergent positions
-ok 66 - spawn vectors deterministic, uniform support, shared values and valid divergent positions
+ok 68 - spawn vectors deterministic, uniform support, shared values and valid divergent positions
   ---
-  duration_ms: 159.631712
+  duration_ms: 226.069302
   type: 'test'
   ...
 # Subtest: canonical hashing, encryption and signatures reject tampering
-ok 67 - canonical hashing, encryption and signatures reject tampering
+ok 69 - canonical hashing, encryption and signatures reject tampering
   ---
-  duration_ms: 8.625975
+  duration_ms: 7.934741
   type: 'test'
   ...
 # Subtest: chance probabilities sum to one and feature/search budgets are bounded
-ok 68 - chance probabilities sum to one and feature/search budgets are bounded
+ok 70 - chance probabilities sum to one and feature/search budgets are bounded
   ---
-  duration_ms: 3.414789
+  duration_ms: 4.914731
   type: 'test'
   ...
-# (node:2963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4582) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: OAuth state is browser-bound, one-use; session rotates; guest cannot become ranked retroactively
-ok 69 - OAuth state is browser-bound, one-use; session rotates; guest cannot become ranked retroactively
+ok 71 - OAuth state is browser-bound, one-use; session rotates; guest cannot become ranked retroactively
   ---
-  duration_ms: 63.031343
+  duration_ms: 80.990258
   type: 'test'
   ...
 # Subtest: wrong OAuth state is rejected before contacting Discord
-ok 70 - wrong OAuth state is rejected before contacting Discord
+ok 72 - wrong OAuth state is rejected before contacting Discord
   ---
-  duration_ms: 5.028596
+  duration_ms: 4.403419
   type: 'test'
   ...
 # Subtest: signed channel launches bind the user and cannot be replayed
-ok 71 - signed channel launches bind the user and cannot be replayed
+ok 73 - signed channel launches bind the user and cannot be replayed
   ---
-  duration_ms: 12.618706
+  duration_ms: 13.734504
   type: 'test'
   ...
 # Subtest: Discord Ed25519 signature verifies exact bytes, timestamp, and approved channel
-ok 72 - Discord Ed25519 signature verifies exact bytes, timestamp, and approved channel
+ok 74 - Discord Ed25519 signature verifies exact bytes, timestamp, and approved channel
   ---
-  duration_ms: 15.419312
+  duration_ms: 15.05626
   type: 'test'
   ...
 # Subtest: concurrent steps apply once; no lease loser can replace the human action
-ok 73 - concurrent steps apply once; no lease loser can replace the human action
+ok 75 - concurrent steps apply once; no lease loser can replace the human action
   ---
-  duration_ms: 28.895137
+  duration_ms: 22.996547
   type: 'test'
   ...
 # Subtest: ranked native fixture completes verification and inserts exactly one result
-ok 74 - ranked native fixture completes verification and inserts exactly one result
+ok 76 - ranked native fixture completes verification and inserts exactly one result
   ---
-  duration_ms: 41.131581
+  duration_ms: 58.544071
   type: 'test'
   ...
 # Subtest: leaderboard best-per-user, competition ties, pagination and community isolation
-ok 75 - leaderboard best-per-user, competition ties, pagination and community isolation
+ok 77 - leaderboard best-per-user, competition ties, pagination and community isolation
   ---
-  duration_ms: 22.288371
+  duration_ms: 27.110847
   type: 'test'
   ...
 # Subtest: CSV export neutralizes formula injection in text, not numeric negatives
-ok 76 - CSV export neutralizes formula injection in text, not numeric negatives
+ok 78 - CSV export neutralizes formula injection in text, not numeric negatives
   ---
-  duration_ms: 0.360084
+  duration_ms: 0.491587
   type: 'test'
   ...
 # Subtest: schema write batches roll back atomically when an event guard fails
-ok 77 - schema write batches roll back atomically when an event guard fails
+ok 79 - schema write batches roll back atomically when an event guard fails
   ---
-  duration_ms: 15.799253
+  duration_ms: 17.963492
   type: 'test'
   ...
-# (node:2981) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:4600) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: a clean guest opens the page and the first key press is a move: one unranked duel, no click, no dialog, no provider call
-ok 78 - a clean guest opens the page and the first key press is a move: one unranked duel, no click, no dialog, no provider call
+ok 80 - a clean guest opens the page and the first key press is a move: one unranked duel, no click, no dialog, no provider call
   ---
-  duration_ms: 358.223988
+  duration_ms: 287.641334
   type: 'test'
   ...
 # Subtest: without a Jev key the auto-started duel is labelled local practice, never Jev
-ok 79 - without a Jev key the auto-started duel is labelled local practice, never Jev
+ok 81 - without a Jev key the auto-started duel is labelled local practice, never Jev
   ---
-  duration_ms: 143.895488
+  duration_ms: 124.600172
   type: 'test'
   ...
 # Subtest: a reload resumes the same duel, and the keyboard plays it without a click first
-ok 80 - a reload resumes the same duel, and the keyboard plays it without a click first
+ok 82 - a reload resumes the same duel, and the keyboard plays it without a click first
   ---
-  duration_ms: 330.991851
+  duration_ms: 311.485583
   type: 'test'
   ...
 # Subtest: coming back after the duel expired starts a fresh one instead of showing the dead board
-ok 81 - coming back after the duel expired starts a fresh one instead of showing the dead board
+ok 83 - coming back after the duel expired starts a fresh one instead of showing the dead board
   ---
-  duration_ms: 291.75346
+  duration_ms: 270.036297
   type: 'test'
   ...
 # Subtest: /api/me never offers an expired match as the one to resume
-ok 82 - /api/me never offers an expired match as the one to resume
+ok 84 - /api/me never offers an expired match as the one to resume
   ---
-  duration_ms: 11.611109
+  duration_ms: 6.520706
   type: 'test'
   ...
 # Subtest: a signed-in player gets an unranked duel on entry; New duel is the ranked choice and survives a reload
-ok 83 - a signed-in player gets an unranked duel on entry; New duel is the ranked choice and survives a reload
+ok 85 - a signed-in player gets an unranked duel on entry; New duel is the ranked choice and survives a reload
   ---
-  duration_ms: 346.655953
+  duration_ms: 315.416144
   type: 'test'
   ...
 # Subtest: a finished auto-started duel posts no score; a finished ranked one still does
-ok 84 - a finished auto-started duel posts no score; a finished ranked one still does
+ok 86 - a finished auto-started duel posts no score; a finished ranked one still does
   ---
-  duration_ms: 288.379909
+  duration_ms: 302.120883
   type: 'test'
   ...
 # Subtest: retrying a failed start is still the automatic start, so it stays unranked
-ok 85 - retrying a failed start is still the automatic start, so it stays unranked
+ok 87 - retrying a failed start is still the automatic start, so it stays unranked
   ---
-  duration_ms: 113.106355
+  duration_ms: 84.422475
   type: 'test'
   ...
 # Subtest: two tabs opening at once share one duel: the losing create names the winner
-ok 86 - two tabs opening at once share one duel: the losing create names the winner
+ok 88 - two tabs opening at once share one duel: the losing create names the winner
   ---
-  duration_ms: 13.764283
+  duration_ms: 8.064204
   type: 'test'
   ...
 # Subtest: a first visit while the service is down gets a playable board that never claims to be Jev, then New duel reaches the service
-ok 87 - a first visit while the service is down gets a playable board that never claims to be Jev, then New duel reaches the service
+ok 89 - a first visit while the service is down gets a playable board that never claims to be Jev, then New duel reaches the service
   ---
-  duration_ms: 171.859674
+  duration_ms: 170.18425
   type: 'test'
   ...
 # Subtest: a returning browser gets an error and a retry, not a practice board, and its saved duel is untouched
-ok 88 - a returning browser gets an error and a retry, not a practice board, and its saved duel is untouched
+ok 90 - a returning browser gets an error and a retry, not a practice board, and its saved duel is untouched
   ---
-  duration_ms: 284.841714
+  duration_ms: 278.944305
   type: 'test'
   ...
 # Subtest: browser practice plays to a finish on the server rules
-ok 89 - browser practice plays to a finish on the server rules
+ok 91 - browser practice plays to a finish on the server rules
   ---
-  duration_ms: 57.733788
+  duration_ms: 39.912917
   type: 'test'
   ...
 # Subtest: if only the create fails, the page keeps the reason on screen and New duel starts the game
-ok 90 - if only the create fails, the page keeps the reason on screen and New duel starts the game
+ok 92 - if only the create fails, the page keeps the reason on screen and New duel starts the game
   ---
-  duration_ms: 170.657909
+  duration_ms: 134.54784
   type: 'test'
   ...
 # Subtest: New duel cannot race the page while it is still starting
-ok 91 - New duel cannot race the page while it is still starting
+ok 93 - New duel cannot race the page while it is still starting
   ---
-  duration_ms: 74.191974
+  duration_ms: 63.76711
   type: 'test'
   ...
-# (node:2981) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (node:4600) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
 # Subtest: a failed Discord sign-in still leaves a guest a playable game and says what failed
-ok 92 - a failed Discord sign-in still leaves a guest a playable game and says what failed
+ok 94 - a failed Discord sign-in still leaves a guest a playable game and says what failed
   ---
-  duration_ms: 109.206383
+  duration_ms: 107.070112
   type: 'test'
   ...
 # Subtest: a Discord handshake that never answers holds the game for ten seconds at most, and a late answer changes nothing
-ok 93 - a Discord handshake that never answers holds the game for ten seconds at most, and a late answer changes nothing
+ok 95 - a Discord handshake that never answers holds the game for ten seconds at most, and a late answer changes nothing
   ---
-  duration_ms: 137.370897
+  duration_ms: 145.835822
   type: 'test'
   ...
-1..93
-# tests 93
+1..95
+# tests 95
 # suites 0
-# pass 93
+# pass 95
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 12383.957363
+# duration_ms 12490.265163

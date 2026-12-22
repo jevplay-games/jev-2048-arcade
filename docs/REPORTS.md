@@ -31,7 +31,7 @@ The server enforces these rules in `server/reports.js`; the page only mirrors th
 - **My record** dates a match by its start; community scopes date it by its finish. Days and weeks are UTC, and weeks start on Monday.
 - Up to the newest 1,000 matches in the chosen period are read. The page says so when there are more.
 - **How the opponent decided** covers the newest matches up to 40 matches or 1,500 rounds, whichever comes first (always at least one match). The page states how many turns and matches that was.
-- **Baseline gap** is the best `baselineUtility` among the legal moves minus the one played. The baseline is this game's own bounded search, so a gap is a hint, not proof of a mistake. Equal values count as a match. Turns with one legal move are not measured.
+- **Baseline gap** is the best `baselineUtility` among the legal moves minus the one played. The baseline is this game's own bounded search, so a gap is a hint, not proof of a mistake. Values within a billionth of each other count as a match. Turns with one legal move are not measured.
 - Quality, confidence and decision time use turns whose recorded source is `jev`. Forced, heuristic, scripted and finished turns are counted by source and never judged as Jev.
 - **Share of requests** divides an error count by the requests sent to Jev in the sampled turns.
 

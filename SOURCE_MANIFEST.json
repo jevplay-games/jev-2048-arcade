@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "b6b89ac3b2938c417debb7ce8fa0312b8108b89a7b8ecc87441813fa15e6612d",
+  "sourceSHA256": "af0158be7e6b5513c1842c89f3d28374cad7a6458fcee89fb07bf37b776a9619",
   "files": [
     {
       "path": "bench/run.js",
@@ -165,8 +165,8 @@
     },
     {
       "path": "public/report-model.js",
-      "bytes": 17601,
-      "sha256": "8af39ae33ed6ffb9785fa1fc166c01b5e516cab5ba514633978094a33a6a96b7"
+      "bytes": 17890,
+      "sha256": "b722f606193bd945425e3769e72f25946f0d1470569545f13e9956becba318c0"
     },
     {
       "path": "public/reports.css",
@@ -265,8 +265,8 @@
     },
     {
       "path": "server/reports.js",
-      "bytes": 12001,
-      "sha256": "67e3b20da63d09db24a7c7186956a0da4fc91f6fa18670bfe2d4ba907c03d1ed"
+      "bytes": 12077,
+      "sha256": "3589e574e3d821392f25b189f0cfcb7807e97b39a9e44539a75ea3699352fed7"
     },
     {
       "path": "server/sqlite.js",
@@ -340,8 +340,8 @@
     },
     {
       "path": "tests/reports.test.js",
-      "bytes": 21796,
-      "sha256": "6fa711dd21c1ece8f15f9986a27e437e2f9c6e1140871a0c133a746345a6d7be"
+      "bytes": 25369,
+      "sha256": "2054c1d4a3920afc3ef25ffdc142b613f544e90bf27be56e4c3ea45586e5b863"
     },
     {
       "path": "tests/rules.test.js",
