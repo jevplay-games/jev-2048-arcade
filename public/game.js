@@ -15,7 +15,7 @@ let me = null, match = null, events = [], busy = false, currentTab = 'record', a
   // Reports normally follow the match in Play. Opening another match or a file sets this instead, and never touches the live one.
   inspected = null, replayRound = null, eventSync = null, views = null, reports = null, ready = false, lastSettled = performance.now(),
   telemetryEnabled = store.get('telemetry', 'false') === 'true', telemetryQueue = [], telemetryTimer = null,
-  leaderScope = 'world', leaderOffset = 0, nextLeaderOffset = null, autoOpponent = false;
+  leaderScope = 'world', leaderOffset = 0, nextLeaderOffset = null, leaderRequest = 0, autoOpponent = false;
 let bearer = null; // set only inside a Discord Activity, where cookies are not sent
 async function api(path, {method = 'GET', body, timeoutMs = 60000} = {}) {
   const response = await fetch(path, {method, credentials: 'same-origin', headers: {
@@ -432,14 +432,17 @@ async function verifyEvidence() {
   finally { $('verify-audit').disabled = false; }
 }
 async function loadLeaderboard() {
+  // Rows of the previous scope go at once, and an answer that arrives late is dropped: neither may stand under another scope.
+  const mine = ++leaderRequest; $('leader-table').replaceChildren(emptyRow(6, 'Loading…')); $('leader-more').hidden = true; $('leader-context').textContent = `${leaderScope.toUpperCase()} · LOADING`;
   try {
-    const data = await api(`/api/leaderboards?scope=${leaderScope}&difficulty=${$('leader-difficulty').value}&period=${$('leader-period').value}&offset=${leaderOffset}`);
+    const data = await api(`/api/leaderboards?scope=${leaderScope}&difficulty=${$('leader-difficulty').value}&period=${$('leader-period').value}&offset=${leaderOffset}`); if (mine !== leaderRequest) return;
     nextLeaderOffset = data.nextOffset; $('leader-more').hidden = nextLeaderOffset === null;
     $('leader-table').replaceChildren(...(data.entries.length ? data.entries.map(entry => {
       const row = document.createElement('tr'); row.append(...[entry.rank, entry.display_name, fmt(entry.human_score), fmt(entry.jev_score), fmt(entry.max_tile), entry.outcome].map(cell)); return row;
     }) : [emptyRow(6, 'No verified scores in this cohort yet. Local practice never appears here.')]));
     $('leader-context').textContent = `${leaderScope.toUpperCase()} · ${$('leader-difficulty').value.toUpperCase()} · ${data.period === 'week' ? 'THIS WEEK (UTC)' : 'ALL TIME'} · Equal scores share a rank. Best verified score per player.`;
   } catch (error) {
+    if (mine !== leaderRequest) return;
     // Say which scope failed instead of leaving the previous scope's heading in place.
     $('leader-table').replaceChildren(emptyRow(6, error.message)); $('leader-more').hidden = true;
     $('leader-context').textContent = `${leaderScope.toUpperCase()} · UNAVAILABLE · ${error.message}`;

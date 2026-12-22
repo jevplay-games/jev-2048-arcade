@@ -76,3 +76,15 @@ test('finished matches draw a labeled chart and open a player breakdown without 
   await tab(page, 'players', () => /<b>Player<\/b> \(you\)/.test(page.text('players-panel'))); assert.equal(page.$('players-panel').querySelector('b'), null, 'a name is text, never markup');
   await button(page, 'players-panel', 'Show').click(); assert.match(page.text('players-panel'), /1 verified ranked match\./); assert.match(page.text('players-panel'), /Latest matches/); assert.ok(!page.requests.some(r => String(r.path).includes(id))); assert.ok(!page.text('players-panel').includes(id));
 });
+test('rows from one scope never stay under another, whether the next one is refused or the first one answers late', async t => {
+  const f = await setup(t); let late = null; const row = name => ({rank: 1, display_name: name, human_score: 8, jev_score: 4, max_tile: 8, outcome: 'win'});
+  const page = await open(f, {serve: request => {
+    const url = new URL(request.url), scope = url.searchParams.get('scope'), board = url.pathname === '/api/leaderboards'; if (!board && url.pathname !== '/api/reports/players') return handleApi(request, f.env);
+    if (scope === 'server') return new Promise(resolve => { late = () => resolve(Response.json({entries: [row('Server player')], nextOffset: 25, period: 'all'})); });
+    return scope === 'channel' ? Response.json({error: 'Launch again to renew access.', code: 'context_expired'}, {status: 403}) : board ? Response.json({entries: [row('World player')], nextOffset: null, period: 'all'}) : handleApi(request, f.env);
+  }}); await playable(page); await page.$('view-tab-reports').click();
+  await tab(page, 'leaderboard', () => /World player/.test(page.text('leader-table'))); const scope = name => page.document.querySelectorAll('[data-scope]').find(b => b.dataset.scope === name).click();
+  scope('server'); await page.until(() => late, 'the server request'); assert.doesNotMatch(page.text('leader-table'), /World player/, 'old rows go before the answer comes');
+  scope('channel'); await page.until(() => /renew access/.test(page.text('leader-table')), 'the refusal'); late(); await new Promise(r => setTimeout(r, 50));
+  assert.doesNotMatch(page.text('leader-table'), /player/); assert.match(page.text('leader-context'), /^CHANNEL · UNAVAILABLE/); assert.equal(page.$('leader-more').hidden, true);
+});

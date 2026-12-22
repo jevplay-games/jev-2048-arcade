@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "6aed14b42810763f9f5ce2c520eff46c5cbb79b41acd06175c1cc453318a405f",
+  "sourceSHA256": "567b651f2a3bf37b832dc15a7de9d975de8eb207e238760655f913430d656830",
   "files": [
     {
       "path": "bench/run.js",
@@ -145,8 +145,8 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 47914,
-      "sha256": "7098adb33c07f1757f23bf8b8ae30724536a03d962c11e5525b88d04f07496fc"
+      "bytes": 48339,
+      "sha256": "8e2f393b6c1a7a7778f0beb6265f70e67f5a787598188c2600c97b3a469ce512"
     },
     {
       "path": "public/index.html",
@@ -335,8 +335,8 @@
     },
     {
       "path": "tests/reports-page.test.js",
-      "bytes": 12189,
-      "sha256": "d0aeb6baa5a30865ecb318a759990f49441570b7ed12777070154658f9fcad0d"
+      "bytes": 13942,
+      "sha256": "86c09394dfb9cd61779c6eae99f67e317ca567d3abdb3f055e17d995c84b4d8f"
     },
     {
       "path": "tests/reports.test.js",
