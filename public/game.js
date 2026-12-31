@@ -5,6 +5,7 @@ import {startPractice, playPractice} from './practice.js';
 import {PROFILES} from './core/evaluate.js';
 import * as reportModel from './report-model.js';
 import {REPORT_TABS, createReports, createViews, h, tabKeys, selectTab} from './reports.js';
+import {track, trackMatch, loginStarted, loginSettled} from './track.js';
 const $ = id => document.getElementById(id);
 const fmt = value => Number.isFinite(value) ? new Intl.NumberFormat(undefined, {maximumFractionDigits: 0}).format(value) : '—';
 const dec = (value, places = 2) => Number.isFinite(value) ? value.toFixed(places) : '—';
@@ -126,9 +127,9 @@ function renderMatch(details = null) {
     $('game-status').className = done ? `jv-plaque is-${state.winner === 'draw' ? 'draw' : state.winner === 'human' ? 'win' : 'loss'}` : '';
   }
   const manifest = match?.manifest;
-  $('footer-model').textContent = manifest ? `${manifest.model || 'LOCAL HEURISTIC'} · ${manifest.policyVersion} · ${manifest.rulesVersion}` : 'Native HTML · deterministic rules · no tracking SDK';
+  $('footer-model').textContent = manifest ? `${manifest.model || 'LOCAL HEURISTIC'} · ${manifest.policyVersion} · ${manifest.rulesVersion}` : 'Native HTML · deterministic rules';
   if (watching('replay')) renderReplay();
-  renderSubject(); renderProvenance();
+  renderSubject(); renderProvenance(); trackMatch(match);
 }
 function cell(text) { const td = document.createElement('td'); td.textContent = text; return td; }
 function renderDecision() {
@@ -211,7 +212,7 @@ async function loadMatch(id) {
 async function startMatch({auto = false} = {}) {
   clearError(); busy = true; renderMatch();
   try {
-    if (match?.status === 'active') await api(`/api/matches/${match.id}/control`, {method: 'POST', body: {action: 'resign'}});
+    if (match?.status === 'active') { await api(`/api/matches/${match.id}/control`, {method: 'POST', body: {action: 'resign'}}); trackMatch({...match, status: 'resigned'}); }
     const mode = $('opponent').value, difficulty = $('difficulty').value;
     const response = await api('/api/matches', {method: 'POST', body: {mode, difficulty, ranked: Boolean(!auto && me.user && mode === 'jev')}});
     match = response.match; events = response.events; analytics = null; replayRound = null; reports?.forget();
@@ -244,7 +245,12 @@ async function move(action, retry = false) {
     lastSettled = performance.now();
   } catch (error) {
     showError(error); telemetry('round_network', {rttMs: performance.now() - start, success: false});
-    try { match = (await api(`/api/matches/${match.id}`)).match; await syncEvents(); } catch { /* Keep the reserved local input for an idempotent retry. */ match.pending = body; }
+    try {
+      match = (await api(`/api/matches/${match.id}`)).match;
+      // Refused because another tab moved this match on: that tab reported it.
+      if (error.status === 409 && error.code !== 'round_pending' && match.status !== 'expired') trackMatch(match, {baseline: true});
+      await syncEvents();
+    } catch { /* Keep the reserved local input for an idempotent retry. */ match.pending = body; }
     autoOpponent = false;
   } finally {
     clearInterval(polling); busy = false; renderMatch(latestRound()?.data.details);
@@ -426,6 +432,7 @@ async function exportData(kind) {
 }
 function download(blob, name) {
   const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  track('export_data', {export_format: name.split('.').pop()});
 }
 async function verifyEvidence() {
   $('verify-audit').disabled = true; $('audit-status').textContent = 'Checking the complete event chain and replaying the recorded moves locally…';
@@ -456,7 +463,7 @@ async function loadLeaderboard() {
   }
 }
 async function refreshIdentity() {
-  me = await api('/api/me', {timeoutMs: 12000}); store.set('visited', '1');
+  me = await api('/api/me', {timeoutMs: 12000}); store.set('visited', '1'); loginSettled(Boolean(me.user));
   $('auth-button').textContent = me.user ? `${me.user.display_name} · Sign out` : 'Sign in with Discord';
   $('auth-button').disabled = !me.user && !me.capabilities.discord;
   $('auth-button').title = me.capabilities.discord ? 'Discord identity for verified score tracking' : 'The host must configure Discord credentials first.';
@@ -492,13 +499,16 @@ function setUpReports() {
   reports = createReports({api, model: reportModel, slug: 'slide-score', difficulties: Object.keys(PROFILES).map(d => [d, names[d] ?? d]), subject: Object.assign(current, {live}), inspect: inspectMatch, renderPosition: positionBoard,
     openReplay: round => { replayRound = round; views.go('reports', 'replay'); }, openPlay: () => views.go('play'), hasContext: () => Boolean(me?.context && me.context.expiresAt > Date.now()),
     download: (text, name) => download(new Blob([text], {type: 'application/json'}), name)});
+  // Counted on the player's own click, before createViews' listener changes the view.
+  const reportOpened = tab => track('select_content', {content_type: 'report', content_id: tab});
+  $('view-tab-reports').addEventListener('click', () => { if (views.view !== 'reports') reportOpened(views.tab); });
   views = createViews({tabs: TABS, onShow(view, tab, {changed, focus}) {
     // Until the session is known there is nothing to read; connect() shows the tab as soon as it is.
     if (view === 'reports' && !ready) currentTab = tab;
     else if (view === 'reports') { if (changed && tab !== 'replay') replayRound = null; void showTab(tab); if (focus) $('reports').focus(); }
     else if (changed) $('play-region').focus({preventScroll: true});
   }});
-  document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => { if (button.dataset.tab !== 'replay') replayRound = null; views.go('reports', button.dataset.tab); }));
+  document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => { if (button.dataset.tab !== currentTab) reportOpened(button.dataset.tab); if (button.dataset.tab !== 'replay') replayRound = null; views.go('reports', button.dataset.tab); }));
   tabKeys($('report-tabs'));
   $('subject-change').addEventListener('click', () => views.go('reports', 'matches'));
   $('subject-live').addEventListener('click', () => followLive());
@@ -563,7 +573,7 @@ function bind() {
   });
   $('auth-button').addEventListener('click', async () => {
     if (me?.user) { await api('/api/logout', {method: 'POST', body: {}}); location.reload(); }
-    else location.href = '/api/auth/discord';
+    else { loginStarted(); location.href = '/api/auth/discord'; }
   });
   document.querySelectorAll('[data-scope]').forEach(button => button.addEventListener('click', () => {
     leaderScope = button.dataset.scope; leaderOffset = 0; document.querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('active', b === button)); loadLeaderboard();

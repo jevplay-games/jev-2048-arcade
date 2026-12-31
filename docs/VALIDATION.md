@@ -6,7 +6,8 @@ Build environment: Node.js 22.16.0; native SQLite; Python 3 with Playwright; loc
 
 | Check | Observed result |
 |---|---|
-| Node unit/integration/security/analytics suite | 100 tests passed; zero failures or skips (2026-12-22, Node 22.24.0) |
+| Node unit/integration/security/analytics suite | 109 tests passed; zero failures or skips (2026-12-31, Node 22.23.5) |
+| Google Tag Manager | 9 of those tests: loader host, consent order, cleaned address, policy, and each event once. The real container was also checked once in Chromium against a local server with collection intercepted |
 | Reports API, evidence and audit | 18 of those tests: scope and owner access, denominators, SQL sample against event-by-event log, failed and retried turns, planted-secret allowlist check, no ID of another player in any public response, exact ties, provider rounding in the audit with settlement unchanged, older journals, paging |
 | Reports page | 10 of those tests run the real page script in a small stand-in DOM: view switching, untouched duel, keyboard, Jev log, flag, review and save with no request sent, no rows left from another scope, hidden tabs included. No layout or real browser |
 | Exhaustive short-line rule enumeration | 1,296 lines × 4 directions = 5,184 directional cases, plus explicit merge fixtures |

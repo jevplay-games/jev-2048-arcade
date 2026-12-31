@@ -32,7 +32,8 @@ export function documentHeaders(url, base) {
   const headers = {...base};
   if (url.searchParams.has('frame_id')) {
     delete headers['X-Frame-Options'];
-    headers['Content-Security-Policy'] = base['Content-Security-Policy'].replace("frame-ancestors 'none'", ACTIVITY_FRAME_ANCESTORS);
+    headers['Content-Security-Policy'] = base['Content-Security-Policy'].replace("frame-ancestors 'none'", ACTIVITY_FRAME_ANCESTORS)
+      .replace(/ https:\/\/(www\.googletagmanager|\*\.google-analytics)\.com/g, ''); // An Activity loads no analytics.
   }
   return headers;
 }

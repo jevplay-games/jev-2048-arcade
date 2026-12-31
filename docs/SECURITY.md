@@ -8,7 +8,7 @@ Server-owned board state, legal actions, merge arithmetic, score verification an
 
 Production cookies are HTTP-only, SameSite=Lax, Secure, `__Host-` prefixed, and origin-bound. OAuth uses one-use expiring state bound to the initiating browser; successful login rotates the session. Browser mutations require the expected Origin and CSRF token. Local loopback development deliberately permits an HTTP cookie without Secure.
 
-API request bodies and external response sizes are bounded; supported request fields, action IDs, telemetry types and quotas are validated. Names are rendered with `textContent`; SQL uses parameters. CSP restricts scripts and styles to the application origin, disallows framing and plugins, and avoids third-party assets. Quotas prevent a public arbitrary-purpose Jev proxy.
+API request bodies and external response sizes are bounded; supported request fields, action IDs, telemetry types and quotas are validated. Names are rendered with `textContent`; SQL uses parameters. CSP restricts scripts and styles to the application origin and Google Tag Manager, and disallows framing and plugins. A page opened as a Discord Activity gets no Google hosts. Quotas prevent a public arbitrary-purpose Jev proxy.
 
 Discord interaction verification covers the timestamp plus the exact body bytes with Ed25519. Timestamp freshness, interaction deduplication, configured approved text channels, signed five-minute launch tokens, same-user binding and one-use nonce consumption are enforced. A fifteen-minute context grant is a recent launch-time proof, not live permission synchronization.
 
@@ -29,7 +29,7 @@ Reports never return another player's moves, decisions or match ID, and evidence
 
 ## Data minimization and retention
 
-Discord persistence is limited to ID, display name, avatar reference and timestamps; no email is requested. Matches hold the account/community association required for leaderboard attribution. Exports do not need those associations. Optional client timings are off by default and are distinct, untrusted telemetry. No advertising SDK, analytics beacon, fingerprinting package or external font is included.
+Discord persistence is limited to ID, display name, avatar reference and timestamps; no email is requested. Matches hold the account/community association required for leaderboard attribution. Exports do not need those associations. Optional client timings are off by default and are distinct, untrusted telemetry. No advertising SDK, fingerprinting package or external font is included. The public site counts visits and game events with Google Analytics through Google Tag Manager, without names, Discord IDs, match IDs, moves or launch tokens; see [GTM.md](GTM.md).
 
 Reports read up to the newest 1,000 of an owner's matches; that is a display limit, not deletion. A flagged decision (the better move and the reason) is kept only in the player's own browser storage. Baseline samples contain no real people. Set a documented retention policy for your deployed service, including guest traces, opted-in telemetry and account erasure. The provided local maintenance tool defaults to dry run and does not run on a timer. It deletes dependent records in a transaction; user deletion is explicit and requires matching confirmation. Rate-limit records use mixed windows and are not expired by guessing their interpretation.
 

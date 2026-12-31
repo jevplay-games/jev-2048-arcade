@@ -2,7 +2,7 @@
 
 The page has two top-level views. **Play** holds the boards and controls. **Reports** hides the boards and shows results, players and every recorded opponent decision. Switching only shows and hides the views: the running duel is not reloaded, resigned or moved, and arrow keys play a move only in Play. The address keeps the view (`#reports/log`), Back returns to the last one, and a link to Reports still starts or resumes the duel underneath.
 
-Reports reads what the game already recorded. It adds no table, column, model call, tracking or new stored data.
+Reports reads what the game already recorded. It adds no table, column, model call or new stored data. On the public site, opening a report tab or saving a file is counted in Google Analytics by tab name or file type only ([GTM.md](GTM.md)).
 
 ## Views
 

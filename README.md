@@ -66,7 +66,7 @@ flowchart LR
 | Portability | JSON audit bundle; JSONL event journal; CSV/JSONL analysis tables; optional Parquet conversion; offline verifier/exporter; paired-seed benchmark |
 | Hosting | Built-in Node/SQLite server; Cloudflare Worker/Static Assets/D1 adapter and migration; optional Dockerfile |
 
-There is no browser framework, tracking SDK, game engine, ORM, or npm runtime dependency. Optional development/deployment tools are explained below.
+There is no browser framework, game engine, ORM, or npm runtime dependency. Optional development/deployment tools are explained below. The public site loads Google Tag Manager for visit and game counts; see [GTM.md](docs/GTM.md).
 
 See [architecture](docs/ARCHITECTURE.md) for the protocol and trust boundaries.
 

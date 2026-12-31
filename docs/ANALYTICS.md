@@ -1,6 +1,6 @@
 # Analytics and evidence dictionary
 
-This page defines the single-match analytics and exports. For the scoped figures, the match explorer and the Jev log, see [REPORTS.md](REPORTS.md).
+This page defines the single-match analytics and exports. For the scoped figures, the match explorer and the Jev log, see [REPORTS.md](REPORTS.md). Google Analytics is separate from all of this: see [GTM.md](GTM.md).
 
 ## Scope and trust
 

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "21e91a92627eaedc15f0d4c70a05e2971a3a12d1a55d4beef75cd5ef32d8aa64",
+  "sourceSHA256": "629e218c2331440e88084e0f18ff1488ceeee5b2077f8f1ed27b2c5819150e0f",
   "files": [
     {
       "path": "bench/run.js",
@@ -25,8 +25,8 @@
     },
     {
       "path": "public/_headers",
-      "bytes": 375,
-      "sha256": "b89688e95e2404ba5ec91161df8b5582dc592da56d90b9cab0340bc2f607d0a4"
+      "bytes": 536,
+      "sha256": "6de4b651ce6da0022fe63943f3474bf17555ab9fb055b5bdb73b39725a87e58c"
     },
     {
       "path": "public/activity.js",
@@ -145,13 +145,13 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 49082,
-      "sha256": "b80b24d3a6c25e5bb9a5ec627700aeb2376e150094622b9c356e4a4027c3d5e4"
+      "bytes": 49924,
+      "sha256": "f564e1259a8dc600b383b2f957a8b060c5d45ebc42253637512f0df26f4559e3"
     },
     {
       "path": "public/index.html",
-      "bytes": 21985,
-      "sha256": "dc3198b57c9ca01b453246e7091a183c6e074328791247324cb7d4d56cb0b00c"
+      "bytes": 22310,
+      "sha256": "40a68e277f89127342c88a4fefb1d0a6dbe0c23da2c8d0620ba8a37c8f3e7b4f"
     },
     {
       "path": "public/practice.js",
@@ -177,6 +177,16 @@
       "path": "public/reports.js",
       "bytes": 33528,
       "sha256": "4bfdecbce19c9fa2d5a7993c58504515d4f2579d9bd6941e82b58e8a32a6b655"
+    },
+    {
+      "path": "public/site-tags.js",
+      "bytes": 2060,
+      "sha256": "969dcab588ab98d0db8e62a4810d1cca62bdd80a7efbf8c8c2cf4110617a630c"
+    },
+    {
+      "path": "public/track.js",
+      "bytes": 2357,
+      "sha256": "f8ebda1adc5f40c897fd5e28d5f67239b68fad4017114ac6dc710040aaece9dc"
     },
     {
       "path": "public/vendor/discord-embedded-app-sdk.js",
@@ -230,13 +240,13 @@
     },
     {
       "path": "server/activity.js",
-      "bytes": 2865,
-      "sha256": "c84c124c7fdda1f7d9c8da50956d45f723f19ca79fc31253ef2ccaaa354530c8"
+      "bytes": 2984,
+      "sha256": "305a1a4552eb46564ccff06a89764d01b3fd9f06cdcb143db1f4ead23e3785f9"
     },
     {
       "path": "server/app.js",
-      "bytes": 17614,
-      "sha256": "9f13d2d0b1007d217fffd02318724046912d5bb4ca985927c0214ef7220ecf03"
+      "bytes": 17775,
+      "sha256": "2398c497c2fe8007e4d95de05a3245e025b550a415ea4b0fd1fefd4f00bbb479"
     },
     {
       "path": "server/auth.js",
@@ -302,6 +312,11 @@
       "path": "tests/browser_smoke.py",
       "bytes": 2525,
       "sha256": "7b31d8ee2bb8b31f3d3dcbc3b4b2fee8cebef3185f7ab93f92412ae6314dfd63"
+    },
+    {
+      "path": "tests/gtm.test.js",
+      "bytes": 10868,
+      "sha256": "0f06dc78962a46402686f76d510b2c3770bb0532e0fdccabc5e4010e1540fef4"
     },
     {
       "path": "tests/http-fixture.js",
