@@ -8,9 +8,8 @@
      colour is not the only cue; legend text stays ink and only the swatch is coloured. Charts sit on grey panels, never pink. */
   --chart-jev:#7A4E0B;--chart-human:#155A80}
 
-/* The header is sticky, so anything scrolled into view (keyboard focus, the skip link's target) stops below it instead of
-   underneath it: tabbing backwards used to park focus on controls hidden under the header. */
-html{scroll-padding-top:calc(var(--header-h) + var(--sa-t) + var(--s2))}
+/* The header is sticky: brand.css and brand.js stop anything scrolled into view (keyboard focus, the skip link's target)
+   below it. Do not add html{scroll-padding-top}: it makes the page jump when focus lands in the header. */
 button,select,input{font:inherit}button,select{cursor:pointer}button,a,input,select,summary{touch-action:manipulation}button:disabled{opacity:.4;cursor:not-allowed}a{color:inherit;text-decoration:none}button{color:var(--text);border:0}h4{font-weight:550;margin-bottom:var(--s3)}p{color:var(--muted)}[hidden]{display:none!important}
 .jv-title{font-weight:700}.jv-status strong{color:var(--accent)}.jv-sheet-item{font-weight:600}
 .intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s5);padding:var(--s3) 0 var(--s2)}
@@ -81,9 +80,6 @@ select{background:var(--surface);border:1px solid var(--line);border-radius:var(
 .direction:active{color:var(--accent);border-color:var(--accent)}
 .recovery{display:flex;gap:var(--s2);flex-wrap:wrap}.recovery:empty{display:none}
 .error-banner{background:var(--paper);border:1px solid var(--ink);border-left:6px solid var(--magenta);box-shadow:var(--drop-sm);color:var(--ink);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);font-size:var(--fs-sm)}
-.panel-tabs{display:flex;gap:var(--s5);border-bottom:1px solid var(--line);overflow:auto;white-space:nowrap}
-.panel-tabs button{font-size:var(--fs-sm);min-height:var(--tap);padding:0;background:transparent;border-bottom:3px solid transparent;color:var(--muted)}
-.panel-tabs button.active{color:var(--ink);font-weight:700;border-bottom:3px solid var(--ink)}
 .detail-panel{padding-top:var(--s2);min-height:16rem}
 .panel-heading{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);margin-bottom:var(--s5)}
 .panel-heading h2{margin-top:var(--s1)}
@@ -165,8 +161,6 @@ input[type=range]{width:100%;min-height:var(--tap);accent-color:var(--accent)}
 .scope-tabs button{min-height:var(--tap);padding:0 var(--s4);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:var(--fs-xs);background:var(--surface);color:var(--muted)}
 .scope-tabs button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 #leader-more{margin-top:var(--s4)}
-.history-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
-.history-row small{display:block;color:var(--subtle);font-size:var(--fs-xs);margin-top:var(--s1)}
 #event-timeline{max-height:19rem;overflow:auto;margin-top:var(--s3)}
 #event-timeline>div{display:grid;grid-template-columns:2.5rem 1fr 7.8rem;gap:var(--s2);font:10px var(--mono);border-top:1px solid var(--line);padding:var(--s2);color:var(--muted)}
 .site-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--s3);border-top:1px solid var(--line);margin-top:var(--s5);padding-top:var(--s5);font:var(--fs-xs) var(--mono);letter-spacing:.08em;color:var(--subtle)}
@@ -200,6 +194,13 @@ dialog .inline-controls{margin-top:var(--s5)}
   .match-controls{display:block}.play-footer{gap:var(--s1)}.play-footer p{font-size:var(--fs-2xs);line-height:1.25}.recovery{gap:var(--s1)}.intro .button{min-height:var(--tap)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Reports: the replay's own pair of boards, and the small boards in the Jev log. */
+.replay-boards{display:grid;grid-template-columns:repeat(2,minmax(0,20rem));gap:var(--s5);margin-top:var(--s4)}.replay-boards figure{margin:0;min-width:0}.replay-boards figcaption{font-size:var(--fs-sm);margin-bottom:var(--s2)}
+.replay-boards .board{touch-action:auto}
+.rp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--grey);border:1px solid var(--ink);container-type:inline-size}.rp-tiles .tile{aspect-ratio:1}
+.rp-tiles .tile.is-new{outline:3px solid var(--magenta);outline-offset:-3px}
+@media(max-width:599px){.replay-boards{gap:var(--s3)}}
 
 /* Direction pad: pixel keys, 44px minimum. */
 .direction{min-width:var(--tap);min-height:var(--tap);background:var(--raised);border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--text);box-shadow:var(--drop);font-weight:700}
