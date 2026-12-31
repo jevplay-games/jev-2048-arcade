@@ -1,5 +1,7 @@
 # Analytics and evidence dictionary
 
+This page defines the single-match analytics and exports. For the scoped figures, the match explorer and the Jev log, see [REPORTS.md](REPORTS.md).
+
 ## Scope and trust
 
 Analytics version: `analytics-v1`. Every number must be traceable to a recorded observation, deterministic calculation, provider response, or explicitly untrusted client measurement. Analytics do not add model calls or change selected moves. Exact human comparison candidates are calculated after the actions are chosen; this overhead is measured separately.

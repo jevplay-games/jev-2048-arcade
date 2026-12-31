@@ -14,6 +14,8 @@ Discord interaction verification covers the timestamp plus the exact body bytes 
 
 API/provider/Discord credentials are kept server-side. Stored active seeds are encrypted; local keys are generated privately, and are never part of an exported bundle. Structured logs omit request authorization headers, access tokens and raw identity responses. Provider evidence retains documented response fields rather than arbitrary top-level response metadata.
 
+Reports never return another player's moves, decisions or match ID, and evidence for TypeSafe is built on the server from an allowlist and checked against planted secrets in `tests/reports.test.js`. See [REPORTS.md](REPORTS.md).
+
 ## Deliberate limits
 
 - A valid replay proves the legal recorded game, not that a human acted without external automation or assistance.
@@ -29,7 +31,7 @@ API/provider/Discord credentials are kept server-side. Stored active seeds are e
 
 Discord persistence is limited to ID, display name, avatar reference and timestamps; no email is requested. Matches hold the account/community association required for leaderboard attribution. Exports do not need those associations. Optional client timings are off by default and are distinct, untrusted telemetry. No advertising SDK, analytics beacon, fingerprinting package or external font is included.
 
-Match history shown to an owner is bounded to the latest 20; that is a display limit, not deletion. Baseline samples contain no real people. Set a documented retention policy for your deployed service, including guest traces, opted-in telemetry and account erasure. The provided local maintenance tool defaults to dry run and does not run on a timer. It deletes dependent records in a transaction; user deletion is explicit and requires matching confirmation. Rate-limit records use mixed windows and are not expired by guessing their interpretation.
+Reports read up to the newest 1,000 of an owner's matches; that is a display limit, not deletion. A flagged decision (the better move and the reason) is kept only in the player's own browser storage. Baseline samples contain no real people. Set a documented retention policy for your deployed service, including guest traces, opted-in telemetry and account erasure. The provided local maintenance tool defaults to dry run and does not run on a timer. It deletes dependent records in a transaction; user deletion is explicit and requires matching confirmation. Rate-limit records use mixed windows and are not expired by guessing their interpretation.
 
 Keep a verified replay while its leaderboard result is retained. Deleting the replay and leaving a published result would make later verification impossible. Backups and independently retained heads can still contain prior personal data; include them in your retention/erasure process. The maintenance tool does not certify legal compliance.
 

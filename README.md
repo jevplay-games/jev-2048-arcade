@@ -76,7 +76,7 @@ See [architecture](docs/ARCHITECTURE.md) for the protocol and trust boundaries.
 
 Choose **Jev · live model** or **Local heuristic · practice** as the opponent. Local practice needs no key. Each player can have one active match at a time. Resign it, or play it to the end, before you start another. Continuing in practice switches the opponent to local practice and keeps the match active.
 
-Ranked play requires both Discord login and live Jev. Guests can practice and read the World leaderboard. Signing in never retroactively upgrades a guest match.
+Ranked play requires both Discord login and live Jev. The duel the page opens by itself is always unranked; a signed-in player's **New duel** against Jev is ranked. Guests can practice and read the World leaderboard. Signing in never retroactively upgrades a guest match.
 
 ## How to Play
 
@@ -94,9 +94,13 @@ Local practice is **not Jev**. Its UI and records say so. Difficulty (Easy, Norm
 
 ### Analytics and Replay
 
-Open **Analytics** for score, room-to-move and decision-latency charts, per-player statistics and heatmaps. Open **Decision lab** for current legal candidates and structured model outputs. **Replay & audit** supports round-by-round inspection, verification, importing a bundle, and exports.
+The page has two views. **Play** holds the duel. **Reports** hides the boards and leaves the duel exactly where it was:
 
-See [the analytics dictionary](docs/ANALYTICS.md), [architecture](docs/ARCHITECTURE.md), and [security boundaries](docs/SECURITY.md). Model confidence is not a win probability; heuristic “regret” is a proxy, not an optimal-play guarantee; missing token usage remains unknown. Optional browser timing is off by default and is always labeled untrusted.
+- **Record, Players and Matches** cover your own record, the world, and the Discord server or channel you launched from, with filters, trends and sample sizes.
+- **Jev log** lists every opponent turn: the position, legal moves, Jev's questions, scores and probabilities, what was played, timing and errors. On a decision Jev made, you can name a better move and save sanitized JSON evidence, labeled Jagged, to share with TypeSafe yourself. Nothing is sent.
+- **Match analytics** has score, space and latency curves, per-player statistics and heatmaps. **Latest decision** has the current legal candidates and structured model outputs. **Replay and audit** supports round-by-round inspection, verification, importing a bundle, and exports.
+
+See [Reports](docs/REPORTS.md), [the analytics dictionary](docs/ANALYTICS.md), [architecture](docs/ARCHITECTURE.md), and [security boundaries](docs/SECURITY.md). Model confidence is not a win probability; heuristic “regret” is a proxy, not an optimal-play guarantee; missing token usage remains unknown. Optional browser timing is off by default and is always labeled untrusted.
 
 ## Run Locally
 
@@ -116,7 +120,7 @@ The server creates `.data/arcade.sqlite` and private local signing/encryption ke
 
 To create `.env`, run `Copy-Item .env.example .env` in PowerShell, or `cp .env.example .env` on macOS or Linux.
 
-Opening `index.html` directly as a file is not supported: the included server supplies sessions, randomness, persistence, and opponent actions even in local practice.
+Opening `index.html` directly as a file is not supported: the included server supplies sessions, randomness, persistence, and opponent actions even in local practice. The one exception is a first visit while the game service is down: the page then runs an unranked, unrecorded practice board in the browser (`public/practice.js`), labelled as not Jev, and **New duel** tries the service again. A browser that has reached the service before gets an error and a retry instead, because a saved duel may be waiting.
 
 ### Live Jev
 
@@ -204,7 +208,7 @@ scripts/             Offline verification/export, optional Parquet, secrets, mai
 bench/               Paired-seed experiment runner with durable per-run evidence
 tests/               Rules, API, model contracts, security, analytics, rename compatibility, optional browser tests
 examples/            Clearly classified baseline measurements and mocked provider example
-docs/                Architecture, analytics dictionary, deployment, security, validation
+docs/                Reports, architecture, analytics dictionary, deployment, security, validation
 SOURCE_MANIFEST.json Source-input hashes; generated build identity is embedded in matches
 ```
 

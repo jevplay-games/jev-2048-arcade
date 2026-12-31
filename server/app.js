@@ -9,6 +9,7 @@ import {RULES_VERSION} from '../public/core/rules.js';
 import {POLICY_VERSION, PROFILES} from '../public/core/evaluate.js';
 import {DEFAULT_MODEL} from './jev.js';
 import {sha256, randomHex} from '../public/core/crypto.js';
+import {report, turnPage, turnReport, evidenceReport} from './reports.js';
 const HEADERS = {
   'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://discord.com",
@@ -127,8 +128,10 @@ async function route(request, env) {
     await store.limit('bootstrap:' + await sha256(env.APP_SIGNING_KEY + ip), 300, 3600);
     const {session, cookie} = await getSession(request, store, env, true);
     const user = session.user_id ? await store.get('SELECT id,display_name FROM users WHERE id=?', [session.user_id]) : null;
-    const recent = await store.all(`SELECT id,status,created_at,mode,ranked,state_json FROM matches
+    const recent = await store.all(`SELECT id,status,created_at,expires_at,mode,ranked,state_json FROM matches
       WHERE (user_id=? OR (user_id IS NULL AND session_id=?)) ORDER BY created_at DESC LIMIT 20`, [session.user_id, session.id]);
+    // An active row past its expiry only waits for its next access to be marked; offering it would resume a dead board.
+    for (const m of recent) if (m.status === 'active' && m.expires_at <= Date.now()) m.status = 'expired';
     const response = json({user, csrf: session.csrf, context: sessionContext(session), capabilities: {
       jev: Boolean(env.TYPESAFE_API_KEY), discord: discordConfigured(env), model: env.JEV_MODEL || DEFAULT_MODEL},
       matches: recent.map(m => ({id: m.id, status: m.status, createdAt: m.created_at, mode: m.mode, ranked: Boolean(m.ranked),
@@ -147,6 +150,11 @@ async function route(request, env) {
     return json({context: await consumeContext(body.launchToken, session, store, env)});
   }
   if (path === '/api/leaderboards' && method === 'GET') return json(await leaderboard(url, session, store, env));
+  const view = /^\/api\/reports\/(overview|players|matches)$/.exec(path);
+  if (view && method === 'GET') return json(await report(view[1], url, session, store));
+  const log = /^\/api\/reports\/matches\/([a-f0-9]{32})\/turns(?:\/(\d{1,7})(\/evidence)?)?$/.exec(path);
+  if (log && method === 'GET') return json(!log[2] ? await turnPage(log[1], url, session, store) :
+    await (log[3] ? evidenceReport : turnReport)(log[1], Number(log[2]), session, store));
   if (path === '/api/matches' && method === 'POST') {
     const ip = request.headers.get('CF-Connecting-IP') || env.LOCAL_CLIENT_IP || 'local';
     await store.limit('ip-starts:' + await sha256(env.APP_SIGNING_KEY + ip), 60, 3600);
