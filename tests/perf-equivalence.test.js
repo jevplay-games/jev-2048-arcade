@@ -35,7 +35,6 @@ function wildBoards(count, seed) {
     return Array.from({length: 16}, () => r() < density ? 1 + Math.floor(r() * top) : 0);
   });
 }
-const same = (a, b) => assert.deepEqual(a, b) || assert.equal(JSON.stringify(a), JSON.stringify(b));
 function outcome(fn) { try { return {value: fn()}; } catch (error) { return {error: error.message}; } }
 
 test('simulateMove and getLegalActions match the reference, including errors', () => {
@@ -43,9 +42,9 @@ test('simulateMove and getLegalActions match the reference, including errors', (
     Array(16).fill(0), Array(16).fill(1), Array(16).fill(30), [30, 30, ...Array(14).fill(0)], Array(16).fill(31), Array(15).fill(0).concat(-1)];
   let compared = 0;
   for (const board of boards) {
-    for (let action = -1; action <= 4; action++) { same(outcome(() => simulateMove(board, action)), outcome(() => simulateMoveReference(board, action))); compared++; }
-    same(outcome(() => getLegalActions(board)), outcome(() => getLegalActionsReference(board))); compared++;
-    same(outcome(() => getLegalActions({cells: board})), outcome(() => getLegalActionsReference({cells: board})));
+    for (let action = -1; action <= 4; action++) { assert.deepEqual(outcome(() => simulateMove(board, action)), outcome(() => simulateMoveReference(board, action))); compared++; }
+    assert.deepEqual(outcome(() => getLegalActions(board)), outcome(() => getLegalActionsReference(board))); compared++;
+    assert.deepEqual(outcome(() => getLegalActions({cells: board})), outcome(() => getLegalActionsReference({cells: board})));
   }
   assert.ok(compared > 10000);
 });
@@ -70,9 +69,9 @@ function randomValue(r, depth = 0) {
 test('canonical matches the reference serializer', () => {
   const r = rng(3);
   for (let i = 0; i < 4000; i++) { const v = randomValue(r); assert.equal(canonical(v), canonicalReference(v)); }
-  for (const bad of [undefined, NaN, Infinity, [1, undefined], {a: undefined}, {a: [NaN]}]) same(outcome(() => canonical(bad)), outcome(() => canonicalReference(bad)));
+  for (const bad of [undefined, NaN, Infinity, [1, undefined], {a: undefined}, {a: [NaN]}]) assert.deepEqual(outcome(() => canonical(bad)), outcome(() => canonicalReference(bad)));
   const odd = [[1, , 2], [, ,], [() => 1, 2], {f() {}, g: 1}, new Date(0), Object.create(null), new Uint8Array(12), 'x', 7, true, null];
-  for (const v of odd) same(outcome(() => canonical(v)), outcome(() => canonicalReference(v)));
+  for (const v of odd) assert.deepEqual(outcome(() => canonical(v)), outcome(() => canonicalReference(v)));
   for (const board of playedBoards(50, 4)) assert.equal(canonical({cells: board, nested: {board}}), canonicalReference({cells: board, nested: {board}}));
 });
 
@@ -82,7 +81,7 @@ test('lookahead matches the reference value and every statistic', () => {
   let compared = 0;
   for (const board of boards) {
     const depth = Math.floor(r() * 4), budget = pick(r, [0, 1, 5, 40, 300, 2000, 4000]);
-    same(lookahead(board, depth, budget), lookaheadReference(board, depth, budget)); compared++;
+    assert.deepEqual(lookahead(board, depth, budget), lookaheadReference(board, depth, budget)); compared++;
   }
   assert.equal(compared, boards.length);
 });
@@ -95,7 +94,7 @@ test('generateCandidates matches the reference at every difficulty', () => {
     assert.ok(PROFILES[difficulty]);
     for (const board of playedBoards(count, 10 + count)) {
       assert.equal(canonical(generateCandidates(board, difficulty)), canonical(generateCandidatesReference(board, difficulty)));
-      same(generateCandidates({cells: board}, difficulty), generateCandidatesReference({cells: board}, difficulty)); compared++;
+      assert.deepEqual(generateCandidates({cells: board}, difficulty), generateCandidatesReference({cells: board}, difficulty)); compared++;
     }
   }
   assert.equal(compared, 205);
