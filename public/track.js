@@ -15,8 +15,8 @@ export function trackMatch(match, {baseline = false} = {}) {
   const moved = match.state.round > 0, result = match.status === 'complete' ? WINNERS[match.state.winner] : ['resigned', 'expired'].includes(match.status) ? match.status : null;
   // Browser practice reuses one ID, so a board at round 0 is always a new baseline.
   if (baseline || !moved || seen?.id !== match.id) seen = {id: match.id, started: moved, ended: Boolean(result)};
-  if (match.status !== 'expired') seen.ranked = Boolean(match.ranked); // The server unranks a match as it expires.
-  const params = {opponent: match.mode === 'local' ? 'local' : 'jev', difficulty: match.manifest.difficulty, ranked: seen.ranked};
+  // The manifest keeps how the duel was opened. The match itself turns local or unranked when the player switches to practice or it expires.
+  const {mode, difficulty, ranked} = match.manifest, params = {opponent: mode === 'local' ? 'local' : 'jev', difficulty, ranked: Boolean(ranked)};
   if (moved && !seen.started) { seen.started = true; track('game_start', params); }
   if (result && !seen.ended) { seen.ended = true; track('game_finish', {...params, result}); }
 }

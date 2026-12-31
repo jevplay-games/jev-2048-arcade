@@ -23,6 +23,8 @@ The public site loads container `GTM-PK3C7KPB` (shared by jevplay.games and its 
 
 A duel resumed by a reload sends no second start, and its finish still counts. A duel already over when the page first sees it sends nothing, and neither does one resigned before its first round. If the page is closed while the last round is in flight, that finish is not counted.
 
+`opponent` and `ranked` are those the duel was opened with, so its start and finish always agree. A Jev duel switched to local practice still finishes as `jev`, even if the switch came before Jev's first move, and a ranked duel that expires still finishes as ranked.
+
 Never send names, Discord IDs, match or session IDs, moves, launch tokens or file names.
 
 ## Live Worker and rollback

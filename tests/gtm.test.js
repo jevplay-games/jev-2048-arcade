@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {fixture} from './http-fixture.js';
 import {openPage} from './page-fixture.js';
+import {fakeResponse} from './provider-fixture.js';
 import {handleApi, HEADERS} from '../server/app.js';
 import {documentHeaders} from '../server/activity.js';
 import {getLegalActions} from '../public/core/rules.js';
@@ -103,10 +104,18 @@ test('a sign-in counts once, only after the server names a user; without the con
   const pushes = layer(t); loginSettled(true); loginStarted(); loginSettled(false); loginSettled(true); assert.equal(pushes.length, 0);
   loginStarted(); loginSettled(true); loginSettled(true); assert.deepEqual(sent(pushes), [{event: 'login', game_name: '2048', method: 'Discord'}]);
 });
-test('results use the shared spellings, and an expired ranked duel is still reported as ranked', t => {
-  const pushes = layer(t), at = (id, round, status, winner = null, ranked = true) => trackMatch({id, status, ranked, mode: 'jev', manifest: {difficulty: 'hard'}, state: {round, winner}});
-  for (const [id, status, winner, ranked, result] of [['a', 'complete', 'human', true, 'win'], ['b', 'complete', 'jev', true, 'loss'], ['c', 'complete', 'draw', true, 'draw'], ['d', 'expired', null, false, 'expired']]) {
-    pushes.length = 0; at(id, 0, 'active'); at(id, 1, 'active'); at(id, 2, status, winner, ranked); at(id, 2, status, winner, ranked);
+test('a Jev duel switched to local practice finishes as the duel that was started, also after a reload', async t => {
+  const pushes = layer(t), f = await setup(t, {TEST_MOVE_LIMIT: '50', TYPESAFE_API_KEY: 'fixture', FETCH: async (_url, options) => Response.json(fakeResponse(JSON.parse(options.body)))});
+  const page = await open(f); await playable(page); await move(page); const jev = {...duel, opponent: 'jev', difficulty: pushes[0].difficulty};
+  await page.$('fallback').click(); await playable(page); assert.match(page.text('eligibility'), /LOCAL PRACTICE/); await move(page);
+  const again = await open(f, {jar: page.jar, storage: page.storage}); await playable(again); assert.match(again.text('eligibility'), /LOCAL PRACTICE/);
+  await again.$('confirm-new').click(); await playable(again);
+  assert.deepEqual(sent(pushes), [{event: 'game_start', ...jev}, {event: 'game_finish', ...jev, result: 'resigned'}]);
+});
+test('results use the shared spellings, and a ranked duel stays ranked and against Jev when it expires or turns local', t => {
+  const pushes = layer(t), at = (id, round, status, winner = null, ranked = true, mode = 'jev') => trackMatch({id, status, ranked, mode, manifest: {difficulty: 'hard', mode: 'jev', ranked: true}, state: {round, winner}});
+  for (const [id, status, winner, ranked, result, mode] of [['a', 'complete', 'human', true, 'win'], ['b', 'complete', 'jev', true, 'loss'], ['c', 'complete', 'draw', true, 'draw'], ['d', 'expired', null, false, 'expired'], ['e', 'complete', 'human', false, 'win', 'local']]) {
+    pushes.length = 0; at(id, 0, 'active'); at(id, 1, 'active'); at(id, 2, status, winner, ranked, mode); at(id, 2, status, winner, ranked, mode);
     assert.deepEqual(sent(pushes), [{event: 'game_start', game_name: '2048', opponent: 'jev', difficulty: 'hard', ranked: true}, {event: 'game_finish', game_name: '2048', opponent: 'jev', difficulty: 'hard', ranked: true, result}]);
   }
 });

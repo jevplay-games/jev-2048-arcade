@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "algorithm": "SHA-256",
-  "sourceSHA256": "629e218c2331440e88084e0f18ff1488ceeee5b2077f8f1ed27b2c5819150e0f",
+  "sourceSHA256": "083b0865c6a83c95c612084aa8748f2035987cc7b516147ee882d136b49b8026",
   "files": [
     {
       "path": "bench/run.js",
@@ -185,8 +185,8 @@
     },
     {
       "path": "public/track.js",
-      "bytes": 2357,
-      "sha256": "f8ebda1adc5f40c897fd5e28d5f67239b68fad4017114ac6dc710040aaece9dc"
+      "bytes": 2399,
+      "sha256": "f98ce39ce2976ccbf71f9660e36ea4f9443a817851628a1baa4bb486279d04e1"
     },
     {
       "path": "public/vendor/discord-embedded-app-sdk.js",
@@ -315,8 +315,8 @@
     },
     {
       "path": "tests/gtm.test.js",
-      "bytes": 10868,
-      "sha256": "0f06dc78962a46402686f76d510b2c3770bb0532e0fdccabc5e4010e1540fef4"
+      "bytes": 11969,
+      "sha256": "5fd0d745b32fb002347f9c3bf78e98eca3a4eb2318228482e01af8c985b41534"
     },
     {
       "path": "tests/http-fixture.js",
